@@ -4,7 +4,7 @@
    ===================================================================== */
 (function(){
 const WH=window.WH;
-Object.assign(WH.NAMEN,{bernd:"Förster Bernd",grete:"Grete",fuchs:"Flocke",eule:"Ottilie"});
+Object.assign(WH.NAMEN,{bernd:"Förster Timo",grete:"Chris",fuchs:"Flocke",eule:"Ottilie"});
 
 /* ------------------------------ neue Karten ------------------------------
    a Bach (fest)  n Brücke  i Eis (rutschig!)  K Felswand  , Geröll  g Höhlenboden  C Kristall
@@ -36,7 +36,7 @@ Object.assign(WH.KARTEN,{
     "TT........T...##.......T....TT",
     "T..T...T......##...T......T..T",
     "TTTTTTTTTTTTTT##TTTTTTTTTTTTTT"],
-    gebaeude:[{typ:"foerster",x:2,y:3,w:4,h:3,tuer:{dx:1,aktion:async g=>{await g.sag("","Die Försterhütte. Drinnen riecht es nach Harz und Kaffee. Bernd ist meistens draußen.");}}}],
+    gebaeude:[{typ:"foerster",x:2,y:3,w:4,h:3,tuer:{dx:1,aktion:async g=>{await g.sag("","Die Försterhütte. Drinnen riecht es nach Harz und Kaffee. Timo ist meistens draußen.");}}}],
     objekte:[
       {x:14,y:19,w:2,h:2,bild:()=>WH.kaputteBrueckeBild,wann:g=>!halbBrueckeHeil(g)},
       {x:25,y:15,w:1,h:1,oy:2,bild:()=>WH.schlittenBild,wann:g=>g.aktiv(11)}
@@ -118,7 +118,7 @@ Object.assign(WH.KARTEN,{
     "KgKKKKKKgKKKKKKgKKKK",
     "KKKKKKKKggKKKKKKKKKK"],
     warps:[{x:8,y:15,ziel:"berg",zx:4,zy:6,dir:0},{x:9,y:15,ziel:"berg",zx:4,zy:6,dir:0}]},
-  huette:{titel:"Gretes Berghütte",boden:[
+  huette:{titel:"Chris' Hütte",boden:[
     "wwwwwwwwww",
     "wWwSSwFwWw",
     "y_______p_",
@@ -164,10 +164,10 @@ async function raetsel(g,frage,optionen,richtig){
 const fest=g=>g.aktiv(24)||g.fertig(24);
 const E=(id,karte,x,y,dir,wann,aktion)=>({id,karte,typ:"npc",sprite:"elli",x,y,dir,wann,aktion,istElli:true});
 const ding=(id,karte,x,y,d,wann,aktion)=>({id,karte,typ:"ding",ding:d,x,y,wann,aktion});
-function zielBretter(g){const n=g.zahl("d12_anzahl");g.ziel(n<3?`Finde 3 Bretter für die Brücke (${n}/3). Eins am See, eins hinter der Försterhütte, eins… irgendwo bei dir?`:"Bring die Bretter zu Bernd an der Brücke.");}
-function zielGirlanden(g){const n=g.zahl("d19_anzahl");g.ziel(n<4?`Häng die Girlanden an die vier Laternen am Dorfplatz (${n}/4).`:"Sag Otto Bescheid, dass alles geschmückt ist.");}
+function zielBretter(g){const n=g.zahl("d12_anzahl");g.ziel(n<3?`Finde 3 Bretter für die Brücke (${n}/3). Eins am See, eins hinter der Försterhütte, eins… irgendwo bei dir?`:"Bring die Bretter zu Timo an der Brücke.");}
+function zielGirlanden(g){const n=g.zahl("d19_anzahl");g.ziel(n<4?`Häng die Girlanden an die vier Laternen am Dorfplatz (${n}/4).`:"Sag Lennard Bescheid, dass alles geschmückt ist.");}
 const WUENSCHE=["bruno","hilde","paula","otto","grete"];
-function zielWuensche(g){const n=WUENSCHE.filter(w=>g.f("d23_"+w)).length;g.ziel(n<5?`Sammle Wünsche für den Stern: Bruno, Hilde, Paula, Otto und Grete (${n}/5).`:"Geh zu Elli auf dem Dorfplatz.");}
+function zielWuensche(g){const n=WUENSCHE.filter(w=>g.f("d23_"+w)).length;g.ziel(n<5?`Sammle Wünsche für den Stern: Tim, Freddy, Gerrit, Lennard und Chris (${n}/5).`:"Geh zu Elli auf dem Dorfplatz.");}
 async function wunsch(g,wer,text){
   if(g.f("d23_"+wer))return g.sag(wer,"Mein Wunsch ist schon bei dir. Pass gut auf ihn auf.");
   await g.sag("jan","Hast du einen Wunsch für den Stern?");
@@ -183,7 +183,7 @@ WH.FIGUREN.push(
   {id:"s_see",karte:"see",typ:"schild",x:4,y:7,aktion:async g=>{await g.sag("","„Vorsicht, Glatteis! Wer rutscht, rutscht, bis ihn etwas aufhält.“");}},
   {id:"s_gipfel",karte:"berg",typ:"schild",x:24,y:2,aktion:async g=>{await g.sag("","„Gipfelblick. Von hier sieht man an klaren Abenden bis nach Lichtenau.“");}},
 
-  /* ===== Förster Bernd ===== */
+  /* ===== Förster Timo ===== */
   {id:"bernd",karte:"wald",typ:"npc",sprite:"bernd",x:5,y:7,dir:0,wann:g=>!g.aktiv(12)&&!fest(g)&&!g.aktiv(23),aktion:async g=>{
     if(g.aktiv(9)&&!g.f("d9_splitter")){
       await g.sag("bernd","Moin, {du}! Die Vögel finden bei dem vielen Schnee kaum Futter.");
@@ -209,7 +209,7 @@ WH.FIGUREN.push(
     await g.sag("bernd","Alle drei! Dann mal los.");
     g.nimm("brett",3);
     await g.blitz();
-    await g.sag("","Klopf, klopf, hämmer, hämmer… Bernd und du nageln die Bretter fest.");
+    await g.sag("","Klopf, klopf, hämmer, hämmer… Timo und du nageln die Bretter fest.");
     g.setze("bruecke_heil");
     await g.sag("bernd","Fertig! Und schau mal, was unter der Brücke im Eis hing.");
     await g.splitter();g.ziel("Erzähl Elli, dass die Brücke wieder hält.");
@@ -279,7 +279,7 @@ WH.FIGUREN.push(
 
   /* ===== Tag 9: Futter für die Vögel ===== */
   E("elli9","wald",7,9,2,g=>g.aktiv(9),async g=>{
-    if(!g.f("d9_splitter"))return g.sag("elli","Bernd braucht Hilfe mit dem Vogelfutter. Er steht vor seiner Hütte.");
+    if(!g.f("d9_splitter"))return g.sag("elli","Timo braucht Hilfe mit dem Vogelfutter. Er steht vor seiner Hütte.");
     await g.sag("elli","Du hast Tannennadeln in den Locken.");
     await g.sag("jan","Lass sie drin. Ist festlich.");
     await g.sag("elli","Du bist albern. Ich mag das. Bis morgen!");
@@ -317,7 +317,7 @@ WH.FIGUREN.push(
 
   /* ===== Tag 12: Die kaputte Brücke ===== */
   E("elli12","wald",12,18,3,g=>g.aktiv(12),async g=>{
-    if(!g.f("bruecke_heil"))return g.sag("elli","Bernd sagt, wir brauchen drei Bretter. Ich halte hier die Stellung!");
+    if(!g.f("bruecke_heil"))return g.sag("elli","Timo sagt, wir brauchen drei Bretter. Ich halte hier die Stellung!");
     await g.sag("elli","Halbzeit! Zwölf Splitter.");
     await g.sag("elli","Und hinter der Brücke geht's in die Berge. Ich war noch nie da oben.");
     await g.sag("jan","Dann gehen wir zusammen hin.");
@@ -343,11 +343,12 @@ WH.FIGUREN.push(
     await g.kapitelEnde();
   }),
 
-  /* ===== Grete in der Berghütte ===== */
+  /* ===== Chris in der Berghütte ===== */
   {id:"grete",karte:"huette",typ:"npc",sprite:"grete",x:6,y:2,dir:0,wann:g=>!g.aktiv(23)&&!fest(g),aktion:async g=>{
     if(g.aktiv(14)&&!g.f("d14_splitter")){
       await g.sag("grete","Besuch! Kommt rein, kommt rein, ihr seid ja ganz durchgefroren.");
-      await g.sag("grete","Ich bin Grete. Ich wohne hier oben, seit ich so jung war wie ihr.");
+      await g.sag("jan","Chris?! Was machst du denn hier oben?");
+      await g.sag("grete","Ich hab die Berghütte für den ganzen Winter übernommen. Kamin, Ruhe, Kakao. Bester Job der Welt.");
       await g.sag("grete","Meine Lichterkette am Baum spinnt seit der Sternennacht. Wer sie wieder hinbekommt, bekommt etwas Besonderes.");
       const i=await g.wahl("grete","Versuchst du es?",["Ich versuch's","Später"]);if(i!==0)return g.sag("grete","Erst mal aufwärmen, ganz recht.");
       await g.minispiel("lichter",0,{hintergrund:"huette"});
@@ -370,18 +371,18 @@ WH.FIGUREN.push(
       if(!g.f("d18_elli"))return g.sag("grete","Der Sturm tobt da draußen. Wärm dich am Kamin. Elli wartet schon.");
       await g.sag("grete","Der Sturm legt sich. Heute früh lag das hier vor der Tür, als hätte der Wind es gebracht.");
       g.setze("d18_splitter");await g.splitter();
-      await g.sag("grete","Morgen geht ihr zurück ins Dorf, nicht wahr? Grüßt mir den Otto. Und kommt mich besuchen.");
+      await g.sag("grete","Morgen geht ihr zurück ins Dorf, oder? Grüßt mir Lennard. Und kommt mich wieder besuchen.");
       g.ziel("Verabschiede dich von Elli.");return;
     }
-    return plaudern(g,"grete",["Noch einen Kakao? Ich hab immer welchen auf dem Herd.","Hier oben ist der Himmel näher. Man hört ihn fast.","Ihr zwei erinnert mich an meinen Karl und mich. Haltet euch gut fest.","Der Winter ist lang, aber der Kamin ist warm."]);
+    return plaudern(g,"grete",["Noch einen Kakao? Ich hab immer welchen auf dem Herd.","Hier oben ist der Himmel näher. Man hört ihn fast.","Ihr zwei seid echt das süßeste Paar, das ich kenne. Haltet euch gut fest.","Der Winter ist lang, aber der Kamin ist warm."]);
   }},
   E("elli14","huette",4,3,2,g=>g.aktiv(14)||g.aktiv(15),async g=>{
     if(g.aktiv(14)){
-      if(!g.f("d14_splitter"))return g.sag("elli","Grete ist so lieb! Und ihr Kakao ist der beste der Welt. Sag das nicht Hilde.");
+      if(!g.f("d14_splitter"))return g.sag("elli","Chris ist so lieb! Und sein Kakao ist der beste der Welt. Sag das nicht Freddy.");
       await g.sag("elli","Kakao, Kamin und du. Perfekter Tag.");
       await g.kapitelEnde();return;
     }
-    if(!g.f("d15_splitter"))return g.sag("elli","Grete wollte uns heute was erzählen. Ich liebe Geschichten am Kamin.");
+    if(!g.f("d15_splitter"))return g.sag("elli","Chris wollte uns heute was erzählen. Ich liebe Geschichten am Kamin.");
     await g.sag("elli","Glaubst du an die Geschichte? Dass der Stern nur heil wird, wenn zwei ihn zusammen suchen?");
     const i=await g.wahl("elli","",["Ja","Ich glaub an uns"]);
     await g.sag("elli",i===0?"Ich auch. Irgendwie.":"Das ist die richtige Antwort.");
@@ -427,9 +428,9 @@ WH.FIGUREN.push(
       const i=await g.wahl("elli","",["Die Schlittenfahrt?","Die Sternschnuppen?","Sag du's mir"]);
       await g.sag("elli",["Fast. Die war auch toll.","Fast. Die waren auch toll.","Gut, dass du fragst."][i]);
       await g.sag("elli","Es war dieser hier. Sturm draußen, Feuer drinnen, und du neben mir.");
-      g.setze("d18_elli");g.ziel("Grete wollte dir noch etwas geben.");return;
+      g.setze("d18_elli");g.ziel("Chris wollte dir noch etwas geben.");return;
     }
-    if(!g.f("d18_splitter"))return g.sag("elli","Grete hat was für dich, glaube ich.");
+    if(!g.f("d18_splitter"))return g.sag("elli","Chris hat was für dich, glaube ich.");
     await g.sag("elli","18 Splitter. Morgen geht's nach Hause.");
     await g.sag("elli","Ich bin froh, dass ich das alles mit dir erlebe.");
     await g.kapitelEnde();
@@ -440,7 +441,7 @@ WH.FIGUREN.push(
     g.setze("girlande"+i);g.nimm("girlande");const n=g.plus("d19_anzahl");await g.sag("",`Du hängst eine Girlande an die Laterne. (${n}/4)`);zielGirlanden(g);
   }})),
   E("elli19","dorf",14,14,1,g=>g.aktiv(19),async g=>{
-    if(!g.f("d19_splitter"))return g.sag("elli","Wieder zu Hause! Otto wirkt ganz aufgeregt. Er plant das Lichterfest.");
+    if(!g.f("d19_splitter"))return g.sag("elli","Wieder zu Hause! Lennard wirkt ganz aufgeregt. Er plant das Lichterfest.");
     await g.sag("elli","Das Dorf sieht wunderschön aus. Fast so schön wie… ach, du weißt schon.");
     await g.sag("jan","Wie du?");
     await g.sag("elli","Ich wollte „wie der Berg“ sagen. Aber okay.");
@@ -449,7 +450,7 @@ WH.FIGUREN.push(
 
   /* ===== Tag 20: Backtag ===== */
   E("elli20","dorf",7,17,2,g=>g.aktiv(20),async g=>{
-    if(!g.f("d20_splitter"))return g.sag("elli","Bruno backt heute für das Lichterfest. Er braucht bestimmt Hilfe. Und ich brauche Kostproben.");
+    if(!g.f("d20_splitter"))return g.sag("elli","Tim backt heute für das Lichterfest. Er braucht bestimmt Hilfe. Und ich brauche Kostproben.");
     await g.sag("elli","Du riechst nach Zimt und Butter.");
     await g.sag("jan","Ist das gut?");
     await g.sag("elli","Das ist das Beste, was du je gerochen hast. Bis morgen!");
@@ -458,7 +459,7 @@ WH.FIGUREN.push(
 
   /* ===== Tag 21: Die längste Nacht ===== */
   E("elli21","dorf",13,12,0,g=>g.aktiv(21),async g=>{
-    if(!g.f("d21_splitter"))return g.sag("elli","Die längste Nacht des Jahres. Otto will die Lichter am großen Baum testen.");
+    if(!g.f("d21_splitter"))return g.sag("elli","Die längste Nacht des Jahres. Lennard will die Lichter am großen Baum testen.");
     await g.sag("elli","Kürzester Tag des Jahres. Ab jetzt wird's wieder heller.");
     await g.sag("jan","Mit dir war's eh nie richtig dunkel.");
     await g.sag("elli","Hey, das ist mein Text!");
@@ -494,7 +495,7 @@ WH.FIGUREN.push(
   }},
   E("elli23","dorf",13,12,0,g=>g.aktiv(23),async g=>{
     const n=WUENSCHE.filter(w=>g.f("d23_"+w)).length;
-    if(n<5)return g.sag("elli","Grete sagt, der Stern ist aus Wünschen gemacht. Sammelst du die Wünsche aus dem Dorf? Bruno, Hilde, Paula, Otto und Grete.");
+    if(n<5)return g.sag("elli","Chris sagt, der Stern ist aus Wünschen gemacht. Sammelst du die Wünsche aus dem Dorf? Tim, Freddy, Gerrit, Lennard und Chris.");
     await g.sag("elli","Alle fünf Wünsche? Und meiner…");
     await g.sag("elli","Mein Wunsch ist, dass wir nächstes Jahr wieder hier stehen. Und das Jahr danach. Und danach.");
     await g.sag("","Die Wünsche in deiner Tasche fangen an zu leuchten. Vor dir im Schnee glitzert ein neuer Splitter.");
@@ -505,7 +506,7 @@ WH.FIGUREN.push(
 
   /* ===== Tag 24: Heiligabend – alle auf dem Dorfplatz ===== */
   E("elli24","dorf",17,13,2,fest,async g=>{
-    if(g.fertig(24))return plaudern(g,"elli",["Frohe Weihnachten, {du}.","Schau mal, wie der Baum leuchtet. Wegen uns.","Ich hab dich lieb. Nur damit du's weißt."]);
+    if(g.fertig(24))return plaudern(g,"elli",["Frohe Weihnachten, {du}.","Schau mal, wie der Baum leuchtet. Wegen uns.","Lady Gecklinger und Herr Tokeh kriegen heute eine Extra-Grille. Ist ja Weihnachten.","Ich hab dich lieb. Nur damit du's weißt."]);
     await finale(g);
   }),
   {id:"otto24",karte:"dorf",typ:"npc",sprite:"otto",x:14,y:13,dir:0,wann:fest,aktion:async g=>{
@@ -514,8 +515,8 @@ WH.FIGUREN.push(
   }},
   {id:"bruno24",karte:"dorf",typ:"npc",sprite:"bruno",x:12,y:12,dir:3,wann:fest,aktion:async g=>{await g.sag("bruno",g.fertig(24)?"Zimtsterne für alle! Und für dich die doppelte Portion.":"Ich hab Zimtsterne für nachher dabei. Psst.");}},
   {id:"hilde24",karte:"dorf",typ:"npc",sprite:"hilde",x:19,y:12,dir:2,wann:fest,aktion:async g=>{await g.sag("hilde",g.fertig(24)?"Ach, ich muss weinen. So schön war das Lichterfest noch nie.":"Ich hab ein Lebkuchenherz für euch zwei. Später!");}},
-  {id:"paula24",karte:"dorf",typ:"npc",sprite:"paula",x:12,y:14,dir:3,wann:fest,aktion:async g=>{await g.sag("paula",g.fertig(24)?"Frohe Weihnachten! Mimi trägt heute ihr Festhalsband.":"Mimi wollte unbedingt mit. Sie liebt Lichter.");}},
-  {id:"mimi24",karte:"dorf",typ:"npc",sprite:"mimi",x:13,y:15,dir:0,festeRichtung:true,wann:fest,aktion:async g=>{await g.sag("mimi","Miau!");}},
+  {id:"paula24",karte:"dorf",typ:"npc",sprite:"paula",x:12,y:14,dir:3,wann:fest,aktion:async g=>{await g.sag("paula",g.fertig(24)?"Frohe Weihnachten! Grüß Lady Gecklinger und Herrn Tokeh von mir.":"Wo sind eure Geckos? Ach klar, bei der Kälte bleiben die lieber unter der Wärmelampe.");}},
+  {id:"mimi24",karte:"dorf",typ:"npc",sprite:"mimi",x:13,y:15,dir:0,festeRichtung:true,wann:()=>false,aktion:async g=>{await g.sag("mimi","Miau!");}},
   {id:"grete24",karte:"dorf",typ:"npc",sprite:"grete",x:19,y:14,dir:2,wann:fest,aktion:async g=>{await g.sag("grete",g.fertig(24)?"Sag ich doch: zwei, die einander sehr gernhaben.":"Ich bin gespannt wie ein Flitzebogen!");}},
   {id:"bernd24",karte:"dorf",typ:"npc",sprite:"bernd",x:20,y:13,dir:2,wann:fest,aktion:async g=>{await g.sag("bernd",g.fertig(24)?"Frohe Weihnachten, {du}. Flocke und Ottilie lassen grüßen.":"Ich hab sogar meine gute Mütze auf.");}},
   {id:"fuchs24",karte:"dorf",typ:"npc",sprite:"fuchs",x:11,y:13,dir:0,festeRichtung:true,wann:fest,aktion:async g=>{await g.sag("","Flocke ist aus dem Wald gekommen. Er sitzt ganz brav da und schaut zum Baum.");}},
@@ -550,24 +551,24 @@ WH.AUSLOESER.push(
 WH.KAPITEL.push(
   {titel:"Spuren im Wald",ziel:"Elli wartet am Südweg. Heute geht es in den Tannenwald!"},
   {titel:"Die weise Eule",ziel:"Im Tannenwald soll eine alte Eule wohnen. Elli wartet bei ihr."},
-  {titel:"Futter für die Vögel",ziel:"Förster Bernd braucht im Wald Hilfe. Er steht vor seiner Hütte."},
+  {titel:"Futter für die Vögel",ziel:"Förster Timo braucht im Wald Hilfe. Er steht vor seiner Hütte."},
   {titel:"Der zugefrorene See",ziel:"Elli wartet am See, östlich vom Tannenwald."},
   {titel:"Schlittenfahrt",ziel:"Elli hat einen Schlitten gefunden. Sie wartet am Hügel im Osten des Waldes."},
-  {titel:"Die kaputte Brücke",ziel:"Förster Bernd steht an der Brücke im Süden des Waldes."},
+  {titel:"Die kaputte Brücke",ziel:"Förster Timo steht an der Brücke im Süden des Waldes."},
   {titel:"Der Bergpfad",ziel:"Die Brücke hält! Folge dem Weg in die Berge. Elli wartet am Bergpfad."},
   {titel:"Die Berghütte",ziel:"Oben am Berg steht eine Hütte. Aus dem Schornstein steigt Rauch."},
-  {titel:"Gretes Geschichte",ziel:"Grete wollte euch in der Berghütte eine Geschichte erzählen."},
+  {titel:"Die Legende vom Stern",ziel:"Chris wollte euch in der Berghütte eine Geschichte erzählen."},
   {titel:"Die Kristallhöhle",ziel:"Elli wartet vor der Kristallhöhle, westlich der Hütte."},
   {titel:"Sternschnuppen",ziel:"Elli wartet heute Abend oben am Gipfelblick."},
   {titel:"Schneesturm",start:async g=>{
     await g.sag("","Über Nacht ist ein heftiger Schneesturm aufgezogen.");
-    g.ziel("Rette dich zu Grete in die Berghütte!");
+    g.ziel("Rette dich zu Chris in die Berghütte!");
   }},
-  {titel:"Zurück in Lichtenau",ziel:"Zurück ins Dorf! Otto bereitet auf dem Dorfplatz das Lichterfest vor."},
-  {titel:"Backtag",ziel:"In der Bäckerei duftet es nach Zimt. Bruno braucht Hilfe."},
-  {titel:"Die längste Nacht",ziel:"Heute ist die längste Nacht des Jahres. Otto testet die Lichter am großen Baum."},
+  {titel:"Zurück in Lichtenau",ziel:"Zurück ins Dorf! Lennard bereitet auf dem Dorfplatz das Lichterfest vor."},
+  {titel:"Backtag",ziel:"In der Bäckerei duftet es nach Zimt. Tim braucht Hilfe."},
+  {titel:"Die längste Nacht",ziel:"Heute ist die längste Nacht des Jahres. Lennard testet die Lichter am großen Baum."},
   {titel:"Bei Elli zuhause",ziel:"Elli hat dich zu sich nach Hause eingeladen."},
-  {titel:"Wünsche für den Stern",ziel:"Elli wartet auf dem Dorfplatz. Grete ist aus den Bergen gekommen."},
+  {titel:"Wünsche für den Stern",ziel:"Elli wartet auf dem Dorfplatz. Chris ist aus den Bergen gekommen."},
   {titel:"Heiligabend",start:async g=>{
     await g.reise("dorf",15,15,1);
     await g.sag("","Heiligabend. Der Schnee glitzert im Laternenlicht, und das ganze Dorf hat sich auf dem Dorfplatz versammelt.");
@@ -579,7 +580,7 @@ WH.KAPITEL.push(
    WELTFLAGS: was sich nach einem geschafften Tag dauerhaft in der Welt verändert.
    TESTSTART: wo Jan steht, wenn man im Testmodus einen Tag direkt startet. */
 WH.WELTFLAGS={4:["d4_mimi_heim"],6:["weg_frei","schneemann_gebaut"],12:["bruecke_heil"],13:["felsen_frei"],19:["girlande0","girlande1","girlande2","girlande3"]};
-WH.TESTSTART={1:["haus",2,4,0],2:["dorf",6,18,1],3:["dorf",16,16,0],4:["dorf",26,17,0],5:["dorf",26,17,1],6:["dorf",16,14,1],
+WH.TESTSTART={1:["haus",3,4,0],2:["dorf",6,18,1],3:["dorf",16,16,0],4:["dorf",26,17,0],5:["dorf",26,17,1],6:["dorf",16,14,1],
   7:["dorf",16,20,0],8:["wald",14,10,0],9:["wald",14,8,2],10:["see",2,9,3],11:["wald",22,12,0],12:["wald",14,16,0],
   13:["berg",12,22,1],14:["berg",16,6,1],15:["huette",4,6,1],16:["berg",8,6,2],17:["berg",20,2,3],18:["berg",20,2,0],
   19:["dorf",16,14,1],20:["dorf",5,17,1],21:["dorf",16,14,1],22:["dorf",26,7,1],23:["dorf",16,14,1],24:["dorf",16,14,1]};
@@ -631,7 +632,7 @@ erweitern("bruno",async g=>{
   return false;
 });
 erweitern("hilde",async g=>{
-  if(g.aktiv(23)){await wunsch(g,"hilde","Dass die Familien zusammenkommen. Und dass meine Enkelin pünktlich ist.");return;}
+  if(g.aktiv(23)){await wunsch(g,"hilde","Dass die Familien zusammenkommen. Und dass meine Oma pünktlich ist.");return;}
   return false;
 });
 erweitern("paula_drin",async g=>{

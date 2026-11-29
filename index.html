@@ -33,17 +33,17 @@ body{background:var(--nacht);background-image:radial-gradient(#ffffff18 1px,tran
 .screen canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;-webkit-user-select:none;user-select:none}
 #ziel{position:absolute;left:0;right:0;top:0;padding:5px 8px;font-size:13px;line-height:1.3;background:linear-gradient(#0c0f22e0,#0c0f2200);color:#fff3d0;pointer-events:none;text-shadow:0 1px 0 #000}
 #ziel:empty{display:none}
-#dialog{position:absolute;left:6px;right:6px;bottom:6px;max-height:78%;overflow:auto;background:#fffaf0;color:#2a1e2e;border:3px solid #2a1e2e;box-shadow:inset 0 0 0 2px #e7d6b8,0 3px 0 #0006;border-radius:6px;padding:8px 10px 6px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;cursor:pointer}
-#dbild{grid-row:1/4;width:40px;height:40px;image-rendering:pixelated;background:#e7d6b8;border-radius:4px;align-self:start}
-#dname{font-weight:700;font-size:14px;color:var(--rot);line-height:1.2}
-#dtext{font-size:16px;line-height:1.35;min-height:2.7em;grid-column:2}
-#dbild[hidden]+#dname,#dbild[hidden]~#dtext,#dbild[hidden]~#dwahl,#dbild[hidden]~#dweiter{grid-column:1/3}
+#dialog{position:absolute;left:6px;right:6px;bottom:6px;max-height:78%;overflow:auto;background:#fffaf0;color:#2a1e2e;border:3px solid #2a1e2e;box-shadow:inset 0 0 0 2px #e7d6b8,0 3px 0 #0006;border-radius:6px;padding:8px 10px 6px;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-items:start;cursor:pointer}
+#dbild{grid-column:1;grid-row:1/span 4;width:40px;height:40px;image-rendering:pixelated;background:#e7d6b8;border-radius:4px}
+#dname{grid-column:2;grid-row:1;font-weight:700;font-size:14px;color:var(--rot);line-height:1.2;overflow-wrap:anywhere}
+#dtext{grid-column:2;grid-row:2;font-size:16px;line-height:1.35;min-height:2.7em}
 #dtext.erz{font-style:italic;color:#4a3a52}
-#dwahl{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#dwahl{grid-column:2;grid-row:3;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#dialog.ohneBild #dname,#dialog.ohneBild #dtext,#dialog.ohneBild #dwahl,#dialog.ohneBild #dweiter{grid-column:1/3}
 #dwahl:empty{display:none}
 .wahlknopf{font:inherit;font-weight:600;font-size:15px;min-height:40px;padding:4px 12px;background:#f1e2c4;color:#2a1e2e;border:2px solid #2a1e2e;border-radius:6px;cursor:pointer}
 .wahlknopf.aktiv{background:var(--gold);box-shadow:0 0 0 2px #fff inset}
-#dweiter{grid-column:2;text-align:right;font-size:12px;color:var(--rot);height:14px;animation:hop 0.8s steps(2) infinite}
+#dweiter{grid-column:2;grid-row:4;text-align:right;font-size:12px;color:var(--rot);height:14px;animation:hop 0.8s steps(2) infinite}
 @keyframes hop{50%{transform:translateY(2px)}}
 #overlay{position:absolute;inset:0;background:#0c0f22d8;display:grid;place-items:center;padding:12px;text-align:center;z-index:3}
 #overlay .karte{width:100%;max-width:300px;background:#211a3a;border:3px solid var(--gold);border-radius:8px;padding:14px 14px 12px;box-shadow:0 5px 0 #000a}

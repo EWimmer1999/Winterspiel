@@ -280,10 +280,10 @@ WH.LOOKS={
   jan:{frisur:"locken",haar:"#6b3f22",haar2:"#94603a",bart:"#4f2e18",mantel:"#3f6fb0",mantel2:"#2e5590",schal:"#d8434e",schalEnde:true,hose:"#3a3f5c",schuh:"#2a2233"},
   elli:{frisur:"geteilt",haar:"#e0383e",haarR:"#17131f",mantel:"#2f9f9a",mantel2:"#22807b",schal:"#ffcf5a",schalEnde:true,hose:"#3a3346",schuh:"#1e1a26"},
   bruno:{frisur:"koch",haar:"#7a5030",mantel:"#c98a4a",mantel2:"#a86e36",schal:"#f4f4f4",schuerze:true,hose:"#4a3a30",schuh:"#2a2233"},
-  hilde:{frisur:"dutt",haar:"#c8c8d4",haar2:"#a8a8b8",mantel:"#7a4a8a",mantel2:"#5e3870",schal:"#ffcf5a",hose:"#3a2a40",schuh:"#2a2233"},
+  hilde:{frisur:"dutt",haar:"#c98a4a",haar2:"#a86e36",mantel:"#7a4a8a",mantel2:"#5e3870",schal:"#ffcf5a",hose:"#3a2a40",schuh:"#2a2233"},
   paula:{frisur:"muetze",haar:"#a85a2a",muetze:"#3f6fb0",muetze2:"#2e5590",mantel:"#3f6fb0",mantel2:"#2e5590",schal:"#ffcf5a",knoepfe:"#ffcf5a",hose:"#2e3a5c",schuh:"#1e1a26"},
   bernd:{frisur:"muetze",haar:"#5a3a26",bart:"#5a3a26",muetze:"#3f7a5c",muetze2:"#2e5e4e",mantel:"#8a5a36",mantel2:"#6b4428",schal:"#d8434e",hose:"#3a3f2c",schuh:"#2a2233"},
-  grete:{frisur:"dutt",haar:"#f0f0f4",haar2:"#d8d8e2",mantel:"#b8343e",mantel2:"#8e2a35",schal:"#f4ead8",schuerze:true,hose:"#3a2a30",schuh:"#2a2233"},
+  grete:{frisur:"kurz",haar:"#4a3020",mantel:"#b8343e",mantel2:"#8e2a35",schal:"#2a2233",hose:"#3a2a30",schuh:"#2a2233"},
   otto:{frisur:"hut",haar:"#c8c8d4",mantel:"#3f7a5c",mantel2:"#2e5e4e",schal:"#d8434e",knoepfe:"#ffcf5a",hose:"#2a2a3a",schuh:"#1e1a26"}
 };
 const SPR={};
@@ -295,7 +295,34 @@ function katze(bild){const[c,x]=leinwand(16,17);const R=(a,b,w,h,f)=>{x.fillStyl
   if(bild)R(12,9,3,1,F2),R(14,7,1,2,F2);else R(12,11,3,1,F2),R(14,12,1,2,F2);
   R(4,7,8,1,"#3f6fb0");R(7,8,2,1,"#ffcf5a");
   umriss(c);return c;}
-SPR.mimi=[0,1,2,3].map(()=>[katze(0),katze(1),katze(0)]);
+// Leopardgeckos: braun-schwarz gestreift. Lady Gecklinger mit roter Schleife, Herr Tokeh mit Zylinder.
+function gecko(bild,lady){const[c,x]=leinwand(16,17);const R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b+1,w,h);};
+  const B="#9a6a3a",B2="#7a5028",S="#2a1e1e",H="#d8b080";
+  R(5,2,6,5,B);R(4,3,8,3,B);R(5,6,6,6,B);R(6,12,4,2,B);R(7,14,2,1,B);
+  R(4,4,2,2,S);R(10,4,2,2,S);R(4,4,1,1,"#ffffff");R(10,4,1,1,"#ffffff");R(7,6,2,1,"#5a3018");
+  R(5,8,6,1,S);R(5,10,6,1,S);R(6,12,4,1,S);R(5,3,1,1,S);R(10,3,1,1,S);
+  R(7,9,2,1,H);R(7,7,2,1,H);
+  const b=bild?1:0;R(3,7-b,2,2,B2);R(11,7+b,2,2,B2);R(3,11+b,2,2,B2);R(11,11-b,2,2,B2);
+  R(8+b,14,2,1,B);R(9+b,15,1,1,B2);
+  if(lady){R(9,0,4,2,"#d8434e");R(10,1,2,1,"#ff7a7f");R(11,0,1,1,"#ffffff");}
+  else{R(5,-1,6,2,"#1e1a26");R(4,1,8,1,"#1e1a26");R(5,0,6,1,"#d8434e");}
+  umriss(c);return c;}
+SPR.mimi=[0,1,2,3].map(()=>[gecko(0,true),gecko(1,true),gecko(0,true)]);
+SPR.tokeh=[0,1,2,3].map(()=>[gecko(0,false),gecko(1,false),gecko(0,false)]);
+function terrarium(beide){const[c,x]=leinwand(32,20);
+  x.fillStyle="#00000030";x.fillRect(1,17,31,3);
+  x.fillStyle="#5e3622";x.fillRect(0,4,32,15);x.fillStyle="#b8e0f0";x.fillRect(2,6,28,11);x.fillStyle="#d8f0f8";x.fillRect(3,7,6,1);x.fillRect(20,7,4,1);
+  x.fillStyle="#d8b070";x.fillRect(2,13,28,4);x.fillStyle="#c09050";x.fillRect(4,15,5,1);x.fillRect(18,14,6,1);
+  x.fillStyle="#8a7a6a";x.fillRect(21,10,7,4);x.fillStyle="#a89888";x.fillRect(22,10,4,1);
+  x.fillStyle="#3a3346";x.fillRect(12,1,8,4);x.fillStyle="#ffcf5a";x.fillRect(13,4,6,2);
+  x.fillStyle="#ffcf5a30";x.fillRect(8,6,16,7);
+  const gk=(gx,gy,lady,flip)=>{const B="#9a6a3a",S="#2a1e1e";const d=flip?-1:1,o=flip?gx+8:gx;const P=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(flip?o-a-w:o+a,gy+b,w,h);};
+    P(0,2,6,2,B);P(5,1,3,3,B);P(-3,3,3,1,B);P(1,2,1,2,S);P(3,2,1,2,S);P(6,1,1,1,S);P(1,4,1,1,S);P(4,4,1,1,S);
+    if(lady){P(6,0,2,1,"#d8434e");}else{P(5,-1,3,1,"#1e1a26");P(6,-2,1,1,"#1e1a26");}};
+  gk(6,10,false,false);if(beide)gk(15,10,true,true);
+  x.fillStyle="#7a4a2e";x.fillRect(0,4,32,2);x.fillStyle="#ffffff60";x.fillRect(2,6,1,11);
+  umriss(c);return c;}
+WH.terrariumBild={eins:terrarium(false),beide:terrarium(true)};
 function fuchs(bild){const[c,x]=leinwand(16,17);const R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b+1,w,h);};
   const F="#e0722e",F2="#b85a22",W="#fff4e8";R(5,8,7,6,F);R(5,12,2,2,"#3a2a2a");R(10,12,2,2,"#3a2a2a");R(4,3,8,6,F);R(3,1,2,3,F);R(11,1,2,3,F);R(4,1,1,1,"#3a2a2a");R(11,1,1,1,"#3a2a2a");
   R(5,6,6,3,W);R(7,8,2,1,"#3a2a2a");R(5,5,1,1,AUGE);R(10,5,1,1,AUGE);R(6,10,4,3,W);

@@ -91,6 +91,7 @@ function zeigeSprecher(wer){
   dname.textContent=name;dname.hidden=!name;
   dbx.clearRect(0,0,32,32);
   if(wer&&WH.hatSprite(wer)){dbild.hidden=false;dbx.drawImage(WH.sprite(wer,0,0),0,0,16,16,0,0,32,32);}else dbild.hidden=true;
+  box.classList.toggle('ohneBild',dbild.hidden);
   dtext.classList.toggle('erz',!wer);
 }
 function tippe(s,fertig){
@@ -138,6 +139,7 @@ function ziel(t){SAVE.ziel=t;$('ziel').textContent=t?ersetze(t):'';}
 /* ---------- Skript-API (für welt.js) ---------- */
 const g={
   get kapitel(){return aktivesKapitel();},
+  ort:()=>S.karte,
   aktiv:n=>aktivesKapitel()===n,
   fertig:n=>SAVE.kap>=n,
   f:n=>!!SAVE.flags[n],
@@ -352,6 +354,7 @@ async function titel(){
   await overlay(html,vorStart?[["Dorf schon mal ansehen",1,true]]:[[fortsetzen?'Weiterspielen':'Spiel starten',1,true]]);
   S.titel=false;SAVE.gestartet=true;speichern();hud();
   if(SAVE.ziel)ziel(SAVE.ziel);
+  if(vorStart&&!SAVE.flags.vorintro&&WH.VORINTRO){if(S.karte!=='haus')ladeKarte('haus',3,4,0);skript(WH.VORINTRO);return;}
   pruefeKapitel();
 }
 ladeKarte(SAVE.karte,SAVE.x,SAVE.y,SAVE.dir);hud();
