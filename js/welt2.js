@@ -150,7 +150,7 @@ dorf.abend=g=>g.aktiv(21)||g.aktiv(24)||g.fertig(24);
 dorf.gebaeude.find(b=>b.typ==="elli").tuer={dx:2,aktion:async g=>{
   await g.sag("","Freddys Haus. Drinnen riecht es nach Lebkuchen. Freddy ist bestimmt auf dem Markt.");
 }};
-const LATERNEN=[[10,8],[21,8],[10,16],[21,16]];
+const LATERNEN=[[10,7],[21,7],[10,16],[21,16]];
 LATERNEN.forEach(([x,y],i)=>dorf.objekte.push({x,y,w:1,h:1,bild:()=>WH.girlandeBild,wann:g=>g.f("girlande"+i)}));
 WH.AUSLOESER[0].wann=g=>g.f("weg_frei")&&!g.fertig(6);
 

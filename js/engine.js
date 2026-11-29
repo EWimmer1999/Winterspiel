@@ -21,7 +21,7 @@ const RT={};           // Laufzeit-Positionen der Figuren auf der aktuellen Kart
 let FEST=null,KARTE=null;
 
 function verfuegbar(n){if(WH.KONFIG.testmodus)return true;return new Date()>=new Date(WH.KONFIG.jahr,11,n);}
-function aktivesKapitel(){const n=SAVE.kap+1;return(n<=WH.KAPITEL.length&&SAVE.flags['start'+n])?n:0;}
+function aktivesKapitel(){const n=SAVE.kap+1;return(n<=WH.KAPITEL.length&&SAVE.flags['start'+n]&&verfuegbar(n))?n:0;}
 
 /* ---------- Karte laden ---------- */
 function ladeKarte(name,x,y,dir){
@@ -380,6 +380,12 @@ function springeZuTag(n){
 
 /* ---------- Start ---------- */
 async function titel(){
+  // Spielstand aus dem Testmodus im normalen Spiel? Dann anbieten, neu zu beginnen.
+  const testSpuren=!WH.KONFIG.testmodus&&Object.keys(SAVE.flags).some(k=>{const m=/^start(\d+)$/.exec(k);return m&&!verfuegbar(+m[1]);});
+  if(testSpuren){
+    const w=await overlay(`<h2>Testspielstand gefunden</h2><p>Dieser Spielstand stammt aus dem Testmodus und ist schon weiter als das heutige Datum.</p><p class="klein">Für das echte Spiel am besten von vorn beginnen.</p>`,[["Von vorn beginnen",'neu',true],["Trotzdem behalten",'alt']]);
+    if(w==='neu'){try{localStorage.removeItem(KEY);}catch(e){}SAVE=NEU();ladeKarte(SAVE.karte,SAVE.x,SAVE.y,SAVE.dir);ziel('');hud();}
+  }
   const fortsetzen=SAVE.gestartet;
   const vorStart=!WH.KONFIG.testmodus&&!verfuegbar(1);
   const html=`<p class="klein">Ein Pixel-Abenteuer für ${WH.KONFIG.du}</p><h1>Winterherz</h1><img class="gross" src="${SPLITTER_URL}" alt=""><p>${vorStart?'Das Abenteuer beginnt am 1. Dezember. Bis dahin: nicht schummeln!':fortsetzen?`${SAVE.splitter} von 24 Sternsplittern gefunden.`:'24 Splitter. 24 Tage. Ein Stern.'}</p>${WH.KONFIG.testmodus?'<p class="test">Testmodus: Jeder Tag lässt sich sofort spielen.</p>':''}`;

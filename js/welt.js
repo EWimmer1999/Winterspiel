@@ -36,8 +36,8 @@ WH.KARTEN={
     "T........T.....................T",
     "T.....................T........T",
     "TT......h...h..##..h...h.......T",
-    "T....#.........##.........#...TT",
-    "T...######l##########l######...T",
+    "T....#....l....##....l....#...TT",
+    "T...########################...T",
     "T.......b..##########.b........T",
     "TT.....r...##########..Tr....T.T",
     "T........T.##########.T........T",
@@ -67,7 +67,7 @@ WH.KARTEN={
       {x:11,y:18,w:2,h:2,bild:()=>WH.standBild.rot},
       {x:14,y:18,w:2,h:2,bild:()=>WH.standBild.gold},
       {x:18,y:18,w:2,h:2,bild:()=>WH.standBild.gruen},
-      {x:15,y:23,w:2,h:1,bild:()=>WH.verwehungBild,wann:g=>!g.f("weg_frei")},
+      {x:15,y:24,w:2,h:1,bild:()=>WH.verwehungBild,wann:g=>!g.f("weg_frei")},
       {x:18,y:13,w:1,h:1,bild:()=>WH.schneemannBild,wann:g=>g.f("schneemann_gebaut")}
     ]
   },
