@@ -50,6 +50,7 @@ const DX=[0,0,-1,1],DY=[1,-1,0,0];
 const gedrueckt=[];let aGedrueckt=false;
 const KEYDIR={ArrowDown:0,s:0,S:0,ArrowUp:1,w:1,W:1,ArrowLeft:2,a:2,A:2,ArrowRight:3,d:3,D:3};
 addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
   if(e.key in KEYDIR){const d=KEYDIR[e.key];if(!gedrueckt.includes(d))gedrueckt.push(d);if(dlg.wahl)waehle(d);if(S.mini&&S.mini.dir&&!e.repeat)S.mini.dir(d);e.preventDefault();}
   if([' ','Enter','e','E','j','J'].includes(e.key)){if(!e.repeat&&!(e.target.tagName==='BUTTON'&&e.key!=='e'&&e.key!=='E'))drueckeA();if(e.target.tagName!=='BUTTON')e.preventDefault();}
   if(e.key==='Escape')menue();
@@ -98,7 +99,7 @@ function tippe(s,fertig){
   clearInterval(dlg.tip);dlg.voll=s;
   if(RUHIG){dtext.textContent=s;dlg.tippt=false;fertig&&fertig();return;}
   dlg.tippt=true;let i=0;dtext.textContent='';
-  dlg.tip=setInterval(()=>{i+=1;dtext.textContent=s.slice(0,i);if(i>=s.length){clearInterval(dlg.tip);dlg.tippt=false;fertig&&fertig();}},24);
+  dlg.tip=setInterval(()=>{i+=1;dtext.textContent=s.slice(0,i);if(i%3===1&&s[i-1]!==' ')WH.audio.sfx('blip');if(i>=s.length){clearInterval(dlg.tip);dlg.tippt=false;fertig&&fertig();}},24);
 }
 function ersetze(s){return String(s).replaceAll('{du}',WH.KONFIG.du).replaceAll('{ich}',WH.KONFIG.ich);}
 function sag(wer,text){
@@ -119,7 +120,7 @@ function wahl(wer,frage,optionen){
     tippe(ersetze(frage),()=>{});mark();
   });
 }
-function waehle(d){if(!dlg.wahl)return;const n=dlg.wahl.knoepfe.length;if(d===1||d===2)dlg.wahl.i=(dlg.wahl.i+n-1)%n;else dlg.wahl.i=(dlg.wahl.i+1)%n;dlg.wahl.mark();}
+function waehle(d){if(!dlg.wahl)return;WH.audio.sfx('wahl');const n=dlg.wahl.knoepfe.length;if(d===1||d===2)dlg.wahl.i=(dlg.wahl.i+n-1)%n;else dlg.wahl.i=(dlg.wahl.i+1)%n;dlg.wahl.mark();}
 
 /* ---------- Overlays ---------- */
 function overlay(html,knoepfe){
@@ -148,19 +149,19 @@ const g={
   plus:(n,d)=>{SAVE.flags[n]=(SAVE.flags[n]||0)+(d||1);return SAVE.flags[n];},
   hat:k=>(SAVE.inv[k]||0)>0,
   anzahl:k=>SAVE.inv[k]||0,
-  gib:async(k,text,n)=>{SAVE.inv[k]=(SAVE.inv[k]||0)+(n||1);if(text)await sag('',text);},
+  gib:async(k,text,n)=>{SAVE.inv[k]=(SAVE.inv[k]||0)+(n||1);WH.audio.sfx('ding');if(text)await sag('',text);},
   nimm:(k,n)=>{SAVE.inv[k]=Math.max(0,(SAVE.inv[k]||0)-(n||1));},
   sag,
   wahl:(wer,frage,opt)=>wahl(wer,frage,opt),
   ziel,
   warten:ms=>new Promise(r=>setTimeout(r,ms)),
-  blitz:async()=>{S.blitz=1;await g.warten(700);},
+  blitz:async()=>{S.blitz=1;WH.audio.sfx('blitz');await g.warten(700);},
   splitter:async()=>{
-    SAVE.splitter++;hud();speichern();
+    SAVE.splitter++;hud();speichern();WH.audio.sfx('splitter');
     await overlay(`<img class="gross" src="${SPLITTER_URL}" alt=""><h2>Sternsplitter gefunden!</h2><p class="zahlgross">${SAVE.splitter} / 24</p>`,[["Weiter",1,true]]);
   },
   kapitelEnde:async()=>{
-    const n=SAVE.kap+1;SAVE.kap=n;speichern();hud();
+    const n=SAVE.kap+1;SAVE.kap=n;speichern();hud();WH.audio.sfx('fanfare');
     if(n>=24){ziel('Frohe Weihnachten! Das Abenteuer ist vollendet.');await overlay(`<p class="klein">24. Dezember</p><h2>Frohe Weihnachten</h2><p class="zahlgross"><img class="mini" src="${SPLITTER_URL}" alt=""> 24 / 24</p><p>Alle Splitter gefunden. Der Stern leuchtet wieder.</p><p class="klein">Du kannst weiter durch Lichtenau spazieren und allen frohe Weihnachten wünschen.</p>`,[["Weiter",'x',true]]);return;}
     const naechst=n+1,gibt=naechst<=WH.KAPITEL.length,offen=gibt&&verfuegbar(naechst);
     ziel(gibt?(offen?`Tag ${naechst} wartet schon auf dich.`:`Für heute ist alles geschafft. Tag ${naechst} beginnt am ${naechst}. Dezember.`):'Fortsetzung folgt …');
@@ -173,7 +174,7 @@ const g={
   zuMir:id=>{const r=RT[id];if(!r)return;const dx=P.x-r.x,dy=P.y-r.y;r.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);},
   bewege:async(id,pfad)=>{for(const ch of pfad){const d={D:0,U:1,L:2,R:3}[ch];if(d===undefined)continue;let tries=0;while(!starteSchritt(id,d)&&tries++<20)await g.warten(100);await warteStill(id);}},
   position:(id,x,y,d)=>{const r=id==='jan'?P:RT[id];if(!r)return;r.x=r.tx=x;r.y=r.ty=y;r.px=x*T;r.py=y*T;r.moving=false;if(d!==undefined)r.dir=d;},
-  reise:async(karte,x,y,d)=>{await blende(1);ladeKarte(karte,x,y,d===undefined?P.dir:d);speichern();await blende(0);},
+  reise:async(karte,x,y,d)=>{WH.audio.sfx('tuer');await blende(1);ladeKarte(karte,x,y,d===undefined?P.dir:d);speichern();await blende(0);},
   zeige:(html,knopf)=>overlay(html,[[knopf||'Weiter',1,true]]),
   titelkarte:async(n)=>{const k=WH.KAPITEL[n-1];await overlay(`<p class="klein">${n}. Dezember</p><h2>Tag ${n}</h2><p class="untertitel">${k.titel}</p>`,[["Los geht's",1,true]]);},
   speichern
@@ -308,8 +309,10 @@ function dunkel(cx,cy,x0,y0,x1,y1){
 }
 function frame(dt){
   S.zeit+=dt;
-  if(S.mini){S.mini.update(dt,richtung());S.mini.draw(ctx);if(S.mini.status)$('ziel').textContent=S.mini.status();
-    if(S.mini.ende){const m=S.mini;S.mini=null;$('ziel').textContent=SAVE.ziel?ersetze(SAVE.ziel):'';m.ende();}}
+  if(S.mini){S.mini.laufzeit=(S.mini.laufzeit||0)+dt;$('skipKnopf').hidden=!(S.mini.laufzeit>75&&S.mini.cheat&&!S.mini.ende);
+    const tanz=S.mini.name==='tanzen';if(tanz!==S.musikPause){S.musikPause=tanz;WH.audio.musik(!tanz);}
+    S.mini.update(dt,richtung());S.mini.draw(ctx);if(S.mini.status)$('ziel').textContent=S.mini.status();
+    if(S.mini.ende){const m=S.mini;S.mini=null;$('skipKnopf').hidden=true;if(S.musikPause){S.musikPause=false;WH.audio.musik(true);}$('ziel').textContent=SAVE.ziel?ersetze(SAVE.ziel):'';m.ende();}}
   else if(KARTE){spielerUpdate(dt);npcUpdate(dt);zeichneWelt(dt);}
   if(S.blitz>0){ctx.fillStyle=`rgba(255,250,220,${Math.min(1,S.blitz)})`;ctx.fillRect(0,0,SW,SH);S.blitz-=dt*1.2;}
   if(S.fade>0){ctx.fillStyle=`rgba(12,15,34,${S.fade})`;ctx.fillRect(0,0,SW,SH);}
@@ -320,13 +323,42 @@ function loop(ts){const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;frame(dt);re
 /* ---------- Menü ---------- */
 async function menue(){
   if(!$('overlay').hidden||S.titel||S.busy||dlg.offen||S.mini)return;
-  const kn=[["Weiterspielen",'z',true]];if(WH.KONFIG.testmodus)kn.push(["Tag wählen (Testmodus)",'t']);kn.push(["Spielstand löschen",'l']);
+  const kn=[["Weiterspielen",'z',true],["Spielstand sichern",'s'],["Spielstand laden",'d']];if(WH.KONFIG.testmodus)kn.push(["Tag wählen (Testmodus)",'t']);kn.push(["Spielstand löschen",'l']);
   const w=await overlay(`<h2>Menü</h2><p class="klein">Steuerung: Steuerkreuz oder Pfeiltasten zum Laufen, A oder Leertaste zum Reden und Untersuchen.</p><p class="klein">Das Spiel speichert automatisch.</p>`,kn);
   if(w==='t'){await tagWaehlen();return;}
+  if(w==='s'){await sichern();return;}
+  if(w==='d'){await laden();return;}
   if(w==='l'){const s=await overlay(`<h2>Wirklich löschen?</h2><p>Alle Splitter und der ganze Fortschritt gehen verloren.</p>`,[["Nein, zurück",'n',true],["Ja, löschen",'j']]);
     if(s==='j'){try{localStorage.removeItem(KEY);}catch(e){}SAVE=NEU();ladeKarte(SAVE.karte,SAVE.x,SAVE.y,SAVE.dir);ziel('');hud();S.titel=true;titel();}}
 }
 $('menuKnopf').addEventListener('click',menue);
+$('skipKnopf').addEventListener('click',()=>{if(S.mini&&S.mini.cheat)S.mini.cheat();$('skipKnopf').hidden=true;});
+function tonText(){$('tonKnopf').textContent=WH.audio.stumm?'♪ Ton aus':'♪ Ton an';$('tonKnopf').setAttribute('aria-pressed',String(!WH.audio.stumm));}
+$('tonKnopf').addEventListener('click',()=>{WH.audio.init();WH.audio.setzeStumm(!WH.audio.stumm);tonText();});
+tonText();
+
+/* ---------- Spielstand-Code ---------- */
+function codeAus(){speichern();const json=JSON.stringify(SAVE);return 'WH1-'+btoa(unescape(encodeURIComponent(json)));}
+function codeEin(c){c=(c||'').replace(/\s+/g,'');if(!c.startsWith('WH1-'))throw new Error('kein Code');const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(typeof o.kap!=='number'||!o.flags)throw new Error('ungültig');return o;}
+function eigenesOverlay(html,setup){return new Promise(res=>{const o=$('overlay');o.innerHTML=`<div class="karte">${html}</div>`;o.hidden=false;const zu=v=>{o.hidden=true;o.innerHTML='';res(v);};setup(o,zu);});}
+function sichern(){
+  const code=codeAus();
+  return eigenesOverlay(`<h2>Spielstand sichern</h2><p class="klein">Schick dir den Code zum Beispiel per Nachricht. Damit spielst du jederzeit weiter, auch auf einem anderen Handy.</p><textarea class="code" readonly rows="3">${code}</textarea><p class="klein" id="kopiertHinweis" aria-live="polite"></p><div class="okn"><button class="knopf primaer" id="kopieren">Code kopieren</button><button class="knopf" id="fertig">Fertig</button></div>`,(o,zu)=>{
+    const ta=o.querySelector('textarea');ta.addEventListener('focus',()=>ta.select());
+    o.querySelector('#kopieren').addEventListener('click',async()=>{const h=o.querySelector('#kopiertHinweis');try{await navigator.clipboard.writeText(code);h.textContent='Kopiert!';}catch(e){ta.focus();ta.select();h.textContent='Bitte den markierten Code selbst kopieren.';}});
+    o.querySelector('#fertig').addEventListener('click',()=>zu());
+  });
+}
+function laden(){
+  return eigenesOverlay(`<h2>Spielstand laden</h2><p class="klein">Füge hier deinen gesicherten Code ein. Der aktuelle Spielstand wird dabei ersetzt.</p><textarea class="code" rows="4" placeholder="WH1-…"></textarea><p class="klein fehler" id="ladeFehler" aria-live="polite"></p><div class="okn"><button class="knopf primaer" id="ladenOk">Laden</button><button class="knopf" id="ladenAbbr">Abbrechen</button></div>`,(o,zu)=>{
+    const ta=o.querySelector('textarea');
+    o.querySelector('#ladenAbbr').addEventListener('click',()=>zu());
+    o.querySelector('#ladenOk').addEventListener('click',()=>{
+      try{const neu=codeEin(ta.value);SAVE=Object.assign(NEU(),neu);ladeKarte(SAVE.karte,SAVE.x,SAVE.y,SAVE.dir);ziel(SAVE.ziel||'');hud();speichern();zu();setTimeout(()=>{overlay(`<h2>Geladen!</h2><p>${SAVE.splitter} von 24 Sternsplittern. Weiter geht's.</p>`,[["Weiter",1,true]]).then(pruefeKapitel);},50);}
+      catch(e){o.querySelector('#ladeFehler').textContent='Dieser Code funktioniert leider nicht. Ist er vollständig kopiert?';}
+    });
+  });
+}
 
 /* ---------- Testmodus: direkt zu einem Tag springen ---------- */
 function tagWaehlen(){
@@ -352,7 +384,7 @@ async function titel(){
   const vorStart=!WH.KONFIG.testmodus&&!verfuegbar(1);
   const html=`<p class="klein">Ein Pixel-Abenteuer für ${WH.KONFIG.du}</p><h1>Winterherz</h1><img class="gross" src="${SPLITTER_URL}" alt=""><p>${vorStart?'Das Abenteuer beginnt am 1. Dezember. Bis dahin: nicht schummeln!':fortsetzen?`${SAVE.splitter} von 24 Sternsplittern gefunden.`:'24 Splitter. 24 Tage. Ein Stern.'}</p>${WH.KONFIG.testmodus?'<p class="test">Testmodus: Jeder Tag lässt sich sofort spielen.</p>':''}`;
   await overlay(html,vorStart?[["Dorf schon mal ansehen",1,true]]:[[fortsetzen?'Weiterspielen':'Spiel starten',1,true]]);
-  S.titel=false;SAVE.gestartet=true;speichern();hud();
+  S.titel=false;SAVE.gestartet=true;speichern();hud();WH.audio.init();WH.audio.musik(true);
   if(SAVE.ziel)ziel(SAVE.ziel);
   if(vorStart&&!SAVE.flags.vorintro&&WH.VORINTRO){if(S.karte!=='haus')ladeKarte('haus',3,4,0);skript(WH.VORINTRO);return;}
   pruefeKapitel();

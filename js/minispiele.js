@@ -86,6 +86,7 @@ function hintergrund(x,typ,zeit){
   if(typ==='nacht'){const f=['#0b0e24','#0f1430','#141a3e','#1b2150','#232a60'];f.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,i*24,SW,24);});
     for(let i=0;i<50;i++){const sx=(i*37+11)%SW,sy=(i*23)%110;if((i+Math.floor(zeit*2))%7){x.fillStyle=i%4?'#cfd6ff':'#ffffff';x.fillRect(sx,sy,1,1);}}
     for(let i=0;i<SW;i+=T)x.drawImage(WH.kachel('.',i),i,128);x.fillStyle='#14185060';x.fillRect(0,128,SW,16);return;}
+  if(typ==='fest'){hintergrund(x,'nacht',zeit);x.drawImage(WH.baumBild.hell,56,58);const gr=x.createRadialGradient(80,90,0,80,90,60);gr.addColorStop(0,'rgba(255,220,140,0.35)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,30,SW,114);return;}
   if(typ==='baeckerei'){for(let j=0;j<SH;j+=T)for(let i=0;i<SW;i+=T)x.drawImage(WH.kachel(j<32?'w':'_',(i+j)/16|0),i,j);x.drawImage(WH.kachel('o',0),32,16);x.drawImage(WH.kachel('o',1),48,16);x.drawImage(WH.kachel('S',2),112,16);return;}
   if(typ==='huette'){for(let j=0;j<SH;j+=T)for(let i=0;i<SW;i+=T)x.drawImage(WH.kachel(j<32?'w':'_',(i+j)/16|0),i,j);x.drawImage(WH.kachel('F',0),16,16);x.drawImage(WH.kachel('W',0),128,16);return;}
   for(let j=0;j<SH;j+=T)for(let i=0;i<SW;i+=T)x.drawImage(WH.kachel(j<16?'T':'.',(i*7+j*3)/16|0),i,j);
@@ -216,6 +217,64 @@ WH.MINI.schlitten=function(stufe,fertig,opt){
   m.a=spring;m.tap=spring;m.dir=d=>{if(d===1)spring();};
   m.cheat=()=>{m.ende=fertig;};
   m.status=()=>m.sieg?'Juhuu!':`Schlittenfahrt · Geschafft: ${m.n} / ${m.ziel} · A oder Tippen zum Springen`;
+  return m;
+};
+
+
+/* ---------- Tanzen: Pfeile im Takt drücken ---------- */
+let AUDIO=null;
+function ton(f,dauer,lautst){if(WH.audio){WH.audio.ton(f,dauer,lautst);return;}try{if(!AUDIO)AUDIO=new (window.AudioContext||window.webkitAudioContext)();if(AUDIO.state==='suspended')AUDIO.resume();
+  const o=AUDIO.createOscillator(),gn=AUDIO.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(lautst||0.08,AUDIO.currentTime);gn.gain.exponentialRampToValueAtTime(0.0001,AUDIO.currentTime+(dauer||0.3));o.connect(gn);gn.connect(AUDIO.destination);o.start();o.stop(AUDIO.currentTime+(dauer||0.3));}catch(e){}}
+const PFEIL=["....X....","...XXX...","..XXXXX..",".XXXXXXX.","XXXXXXXXX","...XXX...","...XXX...","...XXX...","...XXX..."];
+function pfeil(x,cx,cy,d,farbe,rand){
+  for(let j=0;j<9;j++)for(let i=0;i<9;i++){if(PFEIL[j][i]!=='X')continue;let a=i,b=j;
+    if(d===0){b=8-j;}else if(d===2){a=j;b=i;}else if(d===3){a=8-j;b=i;}
+    x.fillStyle=rand;x.fillRect(cx-5+a,cy-5+b,3,3);}
+  for(let j=0;j<9;j++)for(let i=0;i<9;i++){if(PFEIL[j][i]!=='X')continue;let a=i,b=j;
+    if(d===0){b=8-j;}else if(d===2){a=j;b=i;}else if(d===3){a=8-j;b=i;}
+    x.fillStyle=farbe;x.fillRect(cx-4+a,cy-4+b,1,1);}
+}
+const PFARBE={1:'#ff5a64',0:'#6ff0e4',2:'#ffd86a',3:'#e0a0ff'};
+const MELODIE=[392,440,494,523,494,440,392,330,349,392,440,392,349,330,294,330];
+WH.MINI.tanzen=function(stufe,fertig,opt){
+  const bpm=[80,96,108][stufe],beat=60/bpm,anzahl=opt.anzahl||[18,22,26][stufe],noetig=Math.ceil(anzahl*0.7),hg=opt.hintergrund||'huette';
+  const HX=22,LY=46,SPEED=58,G=124;
+  const m={aufgabe:'Tanzt zusammen!',t:0,notes:[],hits:0,fb:'',fbT:0,pause:0,sieg:0,zeit:0,schlag:-1,dreh:0,herzen:[],msg:''};
+  function neu(){m.notes=[];let t=2.4;for(let i=0;i<anzahl;i++){m.notes.push({t,d:Math.random()*4|0,st:0});t+=beat*(Math.random()<0.22?2:1);}m.t=0;m.hits=0;m.schlag=-1;}
+  neu();
+  m.update=dt=>{m.zeit+=dt;m.fbT=Math.max(0,m.fbT-dt);m.herzen.forEach(h=>{h.y-=18*dt;h.l-=dt;});m.herzen=m.herzen.filter(h=>h.l>0);
+    if(m.sieg>0){m.sieg-=dt;if(m.sieg<=0)m.ende=fertig;return;}
+    if(m.pause>0){m.pause-=dt;if(m.pause<=0){m.msg='';neu();}return;}
+    m.t+=dt;
+    const s=Math.floor((m.t-2.4)/beat);if(s>m.schlag&&m.t>=2.4){m.schlag=s;ton(MELODIE[((s%MELODIE.length)+MELODIE.length)%MELODIE.length]/2,0.35,0.05);}
+    m.notes.forEach(n=>{if(n.st===0&&m.t-n.t>0.22){n.st=2;m.fb='Verpasst';m.fbT=0.4;}});
+    const letzte=m.notes[m.notes.length-1];
+    if(m.t>letzte.t+1){if(m.hits>=noetig){m.sieg=2;for(let i=0;i<14;i++)m.herzen.push({x:60+Math.random()*40,y:G-10-Math.random()*20,l:1.5+Math.random()});ton(523,0.5,0.08);ton(659,0.6,0.06);}
+      else{m.pause=1.8;m.msg=`Fast! ${m.hits} von ${noetig}. Nochmal von vorn!`;}}
+  };
+  m.dir=d=>{if(m.sieg||m.pause>0)return;
+    let best=null,bd=0.24;m.notes.forEach(n=>{if(n.st===0){const a=Math.abs(n.t-m.t);if(a<bd){bd=a;best=n;}}});
+    if(!best){ton(220,0.08,0.02);return;}
+    if(best.d===d){best.st=1;m.hits++;m.dreh=(m.dreh+1)%4;const gut=bd<0.09;m.fb=gut?'Perfekt!':'Gut!';m.fbT=0.5;ton(gut?784:659,0.15,0.06);if(gut)m.herzen.push({x:72+Math.random()*16,y:G-22,l:0.9});}
+    else{best.st=2;m.fb='Falscher Schritt';m.fbT=0.5;ton(196,0.12,0.04);}
+  };
+  m.a=()=>{};m.tap=()=>{};
+  m.draw=x=>{hintergrund(x,hg,m.zeit);
+    x.fillStyle='#0c0f22b0';x.fillRect(0,LY-12,SW,24);x.fillStyle='#ffffff30';x.fillRect(0,LY-12,SW,1);x.fillRect(0,LY+11,SW,1);
+    const puls=m.t>=2.4&&((m.t-2.4)%beat)<0.1;
+    x.fillStyle=puls?'#ffffff':'#ffffff90';x.fillRect(HX-8,LY-9,16,1);x.fillRect(HX-8,LY+8,16,1);x.fillRect(HX-8,LY-9,1,18);x.fillRect(HX+7,LY-9,1,18);
+    m.notes.forEach(n=>{if(n.st===1)return;const nx=Math.round(HX+(n.t-m.t)*SPEED);if(nx<-10||nx>SW+10)return;pfeil(x,nx,LY,n.d,n.st===2?'#6a6f88':PFARBE[n.d],'#1b1f3b');});
+    // Jan und Elli tanzen
+    const hop=m.t>=2.4&&((m.t-2.4)%beat)<beat/2?1:0,DREH=[2,0,3,1];
+    const ex=m.sieg?82:84+(m.dreh%2?-2:0);
+    x.fillStyle='#00000040';x.fillRect(64,G+1,30,3);
+    x.drawImage(WH.sprite('jan',3,hop?1:0),66,G-15-hop);
+    x.drawImage(WH.sprite('elli',m.sieg?2:DREH[m.dreh],hop?2:0),ex,G-15-(1-hop));
+    if(m.sieg>0||m.hits>0){x.fillStyle='#ff7a7f';x.fillRect(79,G-24+Math.round(Math.sin(m.zeit*4)),2,2);x.fillRect(82,G-24+Math.round(Math.sin(m.zeit*4)),2,2);x.fillRect(80,G-23+Math.round(Math.sin(m.zeit*4)),3,2);}
+    m.herzen.forEach(h=>{const hx=Math.round(h.x),hy=Math.round(h.y);x.fillStyle='#ff5a64';x.fillRect(hx,hy,2,2);x.fillRect(hx+3,hy,2,2);x.fillRect(hx,hy+1,5,2);x.fillRect(hx+1,hy+3,3,1);x.fillRect(hx+2,hy+4,1,1);});
+  };
+  m.cheat=()=>{m.ende=fertig;};
+  m.status=()=>m.sieg?'Was für ein Tanz!':m.msg?m.msg:`Tanzen · ${m.fbT>0?m.fb+' · ':''}Treffer: ${m.hits} / ${noetig} · Pfeil drücken, wenn er im Kästchen ist`;
   return m;
 };
 })();

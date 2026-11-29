@@ -148,8 +148,7 @@ dorf.warps=(dorf.warps||[]).concat([
 ]);
 dorf.abend=g=>g.aktiv(21)||g.aktiv(24)||g.fertig(24);
 dorf.gebaeude.find(b=>b.typ==="elli").tuer={dx:2,aktion:async g=>{
-  if(g.fertig(21)){await g.reise("ellihaus",4,6,1);return;}
-  await g.sag("","Ellis Haus. Die Tür ist abgeschlossen, aber drinnen brennt warmes Licht.");
+  await g.sag("","Freddys Haus. Drinnen riecht es nach Lebkuchen. Freddy ist bestimmt auf dem Markt.");
 }};
 const LATERNEN=[[10,8],[21,8],[10,16],[21,16]];
 LATERNEN.forEach(([x,y],i)=>dorf.objekte.push({x,y,w:1,h:1,bild:()=>WH.girlandeBild,wann:g=>g.f("girlande"+i)}));
@@ -282,7 +281,7 @@ WH.FIGUREN.push(
     if(!g.f("d9_splitter"))return g.sag("elli","Timo braucht Hilfe mit dem Vogelfutter. Er steht vor seiner Hütte.");
     await g.sag("elli","Du hast Tannennadeln in den Locken.");
     await g.sag("jan","Lass sie drin. Ist festlich.");
-    await g.sag("elli","Du bist albern. Ich mag das. Bis morgen!");
+    await g.sag("elli","Du bist albern. Ich mag das. Komm, wir gehen heim.");
     await g.kapitelEnde();
   }),
 
@@ -369,7 +368,13 @@ WH.FIGUREN.push(
     if(g.aktiv(16))return g.sag("grete","Die Kristallhöhle liegt westlich von hier. Drinnen ist es stockdunkel, aber die Kristalle leuchten ein bisschen.");
     if(g.aktiv(18)&&!g.f("d18_splitter")){
       if(!g.f("d18_elli"))return g.sag("grete","Der Sturm tobt da draußen. Wärm dich am Kamin. Elli wartet schon.");
-      await g.sag("grete","Der Sturm legt sich. Heute früh lag das hier vor der Tür, als hätte der Wind es gebracht.");
+      await g.sag("grete","Der Sturm dauert noch ein bisschen. Ich mach mal Musik an.");
+      await g.sag("grete","Ihr zwei tanzt doch so gern, oder? Zeigt mal, was ihr im Tanzkurs gelernt habt!");
+      await g.sag("elli","Darf ich bitten, {du}?");
+      await g.minispiel("tanzen",0,{hintergrund:"huette"});
+      await g.sag("grete","Wow. Ihr seid ja richtig gut!");
+      await g.sag("elli","Wir üben jede Woche. Und in der Küche. Und im Flur.");
+      await g.sag("grete","Draußen hat sich der Sturm gelegt. Und heute früh lag das hier vor der Tür, als hätte der Wind es gebracht.");
       g.setze("d18_splitter");await g.splitter();
       await g.sag("grete","Morgen geht ihr zurück ins Dorf, oder? Grüßt mir Lennard. Und kommt mich wieder besuchen.");
       g.ziel("Verabschiede dich von Elli.");return;
@@ -453,7 +458,7 @@ WH.FIGUREN.push(
     if(!g.f("d20_splitter"))return g.sag("elli","Tim backt heute für das Lichterfest. Er braucht bestimmt Hilfe. Und ich brauche Kostproben.");
     await g.sag("elli","Du riechst nach Zimt und Butter.");
     await g.sag("jan","Ist das gut?");
-    await g.sag("elli","Das ist das Beste, was du je gerochen hast. Bis morgen!");
+    await g.sag("elli","Das ist das Beste, was ich je gerochen hab. Komm, wir gehen heim.");
     await g.kapitelEnde();
   }),
 
@@ -463,14 +468,14 @@ WH.FIGUREN.push(
     await g.sag("elli","Kürzester Tag des Jahres. Ab jetzt wird's wieder heller.");
     await g.sag("jan","Mit dir war's eh nie richtig dunkel.");
     await g.sag("elli","Hey, das ist mein Text!");
-    await g.sag("elli","Übrigens: Komm morgen zu mir. Meine Tür ist offen. Für dich.");
+    await g.sag("elli","Übrigens: Morgen bleiben wir einfach zu Hause. Ich hab da was vorbereitet.");
     await g.kapitelEnde();
   }),
 
   /* ===== Tag 22: Bei Elli zuhause ===== */
-  E("elli22","ellihaus",5,4,0,g=>g.aktiv(22),async g=>{
+  E("elli22","haus",4,4,2,g=>g.aktiv(22),async g=>{
     if(!g.f("d22_splitter")){
-      await g.sag("elli","Komm rein! Schuhe aus, Socken an. Ich hab Tee gemacht.");
+      await g.sag("elli","Da bist du! Ich hab das Wohnzimmer umgeräumt, Tee gemacht und die Kuscheldecke rausgeholt.");
       await g.sag("elli","Ich hab Karten mit unseren Erinnerungen gemalt. Spielst du eine Runde Memory mit mir?");
       await g.minispiel("memory",2);
       await g.sag("elli","Alle gefunden! Du erinnerst dich an alles.");
@@ -478,15 +483,15 @@ WH.FIGUREN.push(
       g.setze("d22_splitter");await g.splitter();
       g.ziel("In der Ecke steht etwas unter einer Decke…");return;
     }
-    await g.sag("elli","Danke, dass du da warst. Morgen ist der Abend vor Heiligabend.");
+    await g.sag("elli","Schön, mal einen ganzen Tag nur mit dir zu Hause. Morgen ist schon der Abend vor Heiligabend.");
     await g.kapitelEnde();
   }),
-  {id:"geheimnis",karte:"ellihaus",typ:"unsichtbar",x:8,y:5,wann:g=>g.aktiv(22)||g.fertig(22),aktion:async g=>{
+  {id:"geheimnis",karte:"haus",typ:"unsichtbar",x:2,y:4,wann:g=>g.aktiv(22)||g.fertig(22),aktion:async g=>{
     const i=await g.wahl("","Auf dem Tisch liegt etwas unter einer Decke. Es raschelt nach Geschenkpapier.",["Unter die Decke schauen","Lieber nicht"]);
     if(i===0){await g.sag("elli","NICHT SCHAUEN! Das ist für Heiligabend!");await g.sag("","Elli wirft sich zwischen dich und den Tisch. Du hast nur ein Stück rotes Band gesehen.");}
     else await g.sag("","Du lässt die Decke, wo sie ist. Elli lächelt erleichtert.");
   }},
-  E("elli_drin","ellihaus",5,4,0,g=>!g.aktiv(22)&&g.fertig(21)&&!fest(g)&&!g.aktiv(23),async g=>{await plaudern(g,"elli",["Schön, dass du vorbeikommst.","Möchtest du Tee? Ich hab drei Sorten. Alle mit Zimt."]);}),
+  E("elli_drin","ellihaus",5,4,0,()=>false,async g=>{await plaudern(g,"elli",["Schön, dass du vorbeikommst.","Möchtest du Tee? Ich hab drei Sorten. Alle mit Zimt."]);}),
 
   /* ===== Tag 23: Wünsche für den Stern ===== */
   {id:"grete23",karte:"dorf",typ:"npc",sprite:"grete",x:20,y:11,dir:2,wann:g=>g.aktiv(23),aktion:async g=>{
@@ -500,13 +505,15 @@ WH.FIGUREN.push(
     await g.sag("elli","Mein Wunsch ist, dass wir nächstes Jahr wieder hier stehen. Und das Jahr danach. Und danach.");
     await g.sag("","Die Wünsche in deiner Tasche fangen an zu leuchten. Vor dir im Schnee glitzert ein neuer Splitter.");
     await g.splitter();
+    await g.sag("elli","Und morgen tanzen wir unterm Baum. Wie im Tanzkurs. Versprochen?");
+    await g.wahl("elli","",["Versprochen."]);
     await g.sag("elli","Morgen ist Heiligabend, {du}. Schlaf gut.");
     await g.kapitelEnde();
   }),
 
   /* ===== Tag 24: Heiligabend – alle auf dem Dorfplatz ===== */
   E("elli24","dorf",17,13,2,fest,async g=>{
-    if(g.fertig(24))return plaudern(g,"elli",["Frohe Weihnachten, {du}.","Schau mal, wie der Baum leuchtet. Wegen uns.","Lady Gecklinger und Herr Tokeh kriegen heute eine Extra-Grille. Ist ja Weihnachten.","Ich hab dich lieb. Nur damit du's weißt."]);
+    if(g.fertig(24))return plaudern(g,"elli",["Frohe Weihnachten, {du}.","Schau mal, wie der Baum leuchtet. Wegen uns.","Noch ein Tanz? Die Musik spielt doch noch.","Lady Gecklinger und Herr Tokeh kriegen heute eine Extra-Grille. Ist ja Weihnachten.","Ich hab dich lieb. Nur damit du's weißt."]);
     await finale(g);
   }),
   {id:"otto24",karte:"dorf",typ:"npc",sprite:"otto",x:14,y:13,dir:0,wann:fest,aktion:async g=>{
@@ -527,13 +534,18 @@ async function finale(g){
   await g.sag("elli","Da bist du. Das ganze Dorf ist gekommen.");
   await g.sag("jan","Ich hab 23 Splitter. Einer fehlt.");
   await g.sag("elli","Nein. Der letzte war die ganze Zeit bei mir.");
-  await g.sag("elli","Ich hab ihn in der ersten Nacht gefunden, direkt vor meiner Tür. Ich wollte, dass wir ihn zusammen einsetzen. Ganz am Ende.");
+  await g.sag("elli","Ich hab ihn in der ersten Nacht gefunden, direkt vor unserer Haustür. Ich wollte, dass wir ihn zusammen einsetzen. Ganz am Ende.");
   await g.splitter();
   await g.sag("","Ihr legt alle 24 Splitter zusammen. Sie werden warm, fangen an zu summen…");
   await g.blitz();
   g.setze("baum_hell");
   await g.sag("","…und der große Baum leuchtet heller als je zuvor. Ganz Lichtenau jubelt.");
-  await g.sag("otto","Das Lichterfest ist eröffnet!");
+  await g.sag("otto","Das Lichterfest ist eröffnet! Und wie jedes Jahr gehört der erste Tanz unterm Baum…");
+  await g.sag("otto","…den beiden, die den Stern gerettet haben!");
+  await g.sag("elli","Darf ich bitten?");
+  await g.wahl("elli","",["Immer."]);
+  await g.minispiel("tanzen",1,{hintergrund:"fest"});
+  await g.sag("","Unter dem leuchtenden Baum tanzt ihr, und ganz Lichtenau klatscht im Takt.");
   await g.sag("elli","Frohe Weihnachten, {du}.");
   await g.wahl("elli","",["Frohe Weihnachten, {ich}."]);
   await g.sag("elli","Ich hab noch was für dich.");
@@ -567,7 +579,7 @@ WH.KAPITEL.push(
   {titel:"Zurück in Lichtenau",ziel:"Zurück ins Dorf! Lennard bereitet auf dem Dorfplatz das Lichterfest vor."},
   {titel:"Backtag",ziel:"In der Bäckerei duftet es nach Zimt. Tim braucht Hilfe."},
   {titel:"Die längste Nacht",ziel:"Heute ist die längste Nacht des Jahres. Lennard testet die Lichter am großen Baum."},
-  {titel:"Bei Elli zuhause",ziel:"Elli hat dich zu sich nach Hause eingeladen."},
+  {titel:"Ein Tag zu Hause",ziel:"Elli wartet zu Hause auf dich. Sie hat etwas vorbereitet."},
   {titel:"Wünsche für den Stern",ziel:"Elli wartet auf dem Dorfplatz. Chris ist aus den Bergen gekommen."},
   {titel:"Heiligabend",start:async g=>{
     await g.reise("dorf",15,15,1);
@@ -583,7 +595,7 @@ WH.WELTFLAGS={4:["d4_mimi_heim"],6:["weg_frei","schneemann_gebaut"],12:["bruecke
 WH.TESTSTART={1:["haus",3,4,0],2:["dorf",6,18,1],3:["dorf",16,16,0],4:["dorf",26,17,0],5:["dorf",26,17,1],6:["dorf",16,14,1],
   7:["dorf",16,20,0],8:["wald",14,10,0],9:["wald",14,8,2],10:["see",2,9,3],11:["wald",22,12,0],12:["wald",14,16,0],
   13:["berg",12,22,1],14:["berg",16,6,1],15:["huette",4,6,1],16:["berg",8,6,2],17:["berg",20,2,3],18:["berg",20,2,0],
-  19:["dorf",16,14,1],20:["dorf",5,17,1],21:["dorf",16,14,1],22:["dorf",26,7,1],23:["dorf",16,14,1],24:["dorf",16,14,1]};
+  19:["dorf",16,14,1],20:["dorf",5,17,1],21:["dorf",16,14,1],22:["haus",3,4,0],23:["dorf",16,14,1],24:["dorf",16,14,1]};
 
 /* ------------------------------ Erweiterungen bestehender Figuren ------------------------------ */
 const fig=id=>WH.FIGUREN.find(e=>e.id===id);
@@ -641,10 +653,10 @@ erweitern("paula_drin",async g=>{
 });
 erweitern("mimi_heim",async()=>false);
 erweitern("elli_heim",async g=>{
-  if(g.kapitel===0&&g.fertig(6)&&!g.fertig(24))return plaudern(g,"elli",["Bis morgen, {du}! Schlaf gut.","Weißt du, wie viele Splitter wir schon haben? Ich zähl jeden Abend nach.","Ich freu mich schon auf morgen. Auf das Abenteuer. Und auf dich."]);
+  if(g.kapitel===0&&g.fertig(6)&&!g.fertig(24))return plaudern(g,"elli",["Kommst du gleich ins Bett? Ich hab die Wärmflasche schon gemacht.","Wollen wir noch kurz in der Küche tanzen? Nur ein Lied.","Weißt du, wie viele Splitter wir schon haben? Ich zähl jeden Abend nach.","Ich freu mich schon auf morgen. Auf das Abenteuer. Und auf dich."]);
   return false;
 });
 // Elli steht vor ihrem Haus nur, wenn keine Kapitel-Elli gerade irgendwo anders ist
-const elliHeim=fig("elli_heim");elliHeim.x=27;elliHeim.y=8;
+const elliHeim=fig("elli_heim");
 elliHeim.wann=g=>!WH.FIGUREN.some(e=>e.istElli&&e.wann(g))&&!fest(g);
 })();
