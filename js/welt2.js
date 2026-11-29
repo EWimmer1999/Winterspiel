@@ -248,8 +248,8 @@ WH.FIGUREN.push(
   E("elli7c","wald",21,8,1,g=>g.aktiv(7)&&g.f("d7_splitter"),async g=>{
     await g.sag("elli","Er hat ihn dir gebracht! Der Fuchs hat dir geholfen!");
     await g.sag("elli","Wir sollten ihm einen Namen geben. Wie wär's mit… Flocke?");
-    await g.sag("jan","Flocke. Passt. Und du hattest Angst vor Füchsen.");
-    await g.sag("elli","Nicht vor diesem. Und nicht, wenn du dabei bist.");
+    await g.sag("jan","Flocke. Passt perfekt.");
+    await g.sag("elli","Ich hab's doch gesagt: Füchse sind die besten Tiere. Direkt nach Geckos natürlich.");
     await g.kapitelEnde();
   }),
   {id:"fuchs_wald",karte:"wald",typ:"npc",sprite:"fuchs",x:23,y:6,dir:0,festeRichtung:true,wann:g=>g.fertig(7)&&!fest(g),aktion:async g=>{await plaudern(g,"",["Flocke döst neben dem hohlen Baum. Ein Ohr zuckt, als du näher kommst.","Flocke gähnt. Füchse können sehr gelangweilt gähnen.","Flocke schnuppert an deinem Schal. Er scheint dich zu mögen."]);}},

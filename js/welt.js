@@ -225,9 +225,9 @@ WH.FIGUREN=[
     if(!g.f("d6_sieg"))return g.sag("elli","Ich drück dir die Daumen! Bau einen mit Bart, dann sieht er aus wie du.");
     await g.sag("elli","Gewonnen! Ich wusste es.");
     await g.sag("elli","Sechs Splitter. Und der Weg in den Wald ist frei…");
-    await g.sag("elli","Wir gehen da bald hin, oder? Ich hab ein bisschen Angst vor Füchsen.");
-    await g.sag("jan","Ich pass auf dich auf.");
-    await g.sag("elli","Ich weiß.");
+    await g.sag("elli","Wir gehen da bald hin, oder? Timo sagt, im Wald wohnt ein Fuchs. Ich will ihn unbedingt sehen!");
+    await g.sag("jan","Dann halten wir die Augen offen.");
+    await g.sag("elli","Und du hältst meine Hand.");
     await g.kapitelEnde();
   }},
 
