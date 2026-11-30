@@ -9,11 +9,11 @@ function kreis(x,cx,cy,r,f){x.fillStyle=f;for(let dy=-r;dy<=r;dy++){const w=Math
 
 /* ---------- Memory ---------- */
 WH.MINI.memory=function(stufe,fertig){
-  const p=[6,8,8][stufe],rows=p*2/4,cw=32,ch=rows===3?38:30,gap=4;
-  const x0=Math.floor((SW-(4*cw+3*gap))/2),y0=Math.floor((SH-(rows*ch+(rows-1)*gap))/2);
+  const p=[8,10,10][stufe],cols=p>8?5:4,rows=p*2/cols,gap=4,cw=cols===5?26:32,ch=30;
+  const x0=Math.floor((SW-(cols*cw+(cols-1)*gap))/2),y0=Math.floor((SH-(rows*ch+(rows-1)*gap))/2)+4;
   const pool=['splitter','herz','stern','geschenk','tasse','brief','baum','schneemann','mond','zimtstern'];
   const icons=mische(pool).slice(0,p);
-  const karten=mische(icons.concat(icons)).map((ic,i)=>({ic,auf:false,ok:false,x:x0+(i%4)*(cw+gap),y:y0+Math.floor(i/4)*(ch+gap)}));
+  const karten=mische(icons.concat(icons)).map((ic,i)=>({ic,auf:false,ok:false,x:x0+(i%cols)*(cw+gap),y:y0+Math.floor(i/cols)*(ch+gap)}));
   const m={aufgabe:'Finde alle Paare!',paare:0,sel:[],wait:0,cursor:0,cursorAn:false,sieg:0,zeit:0};
   function dreh(k){
     if(m.wait>0||m.sieg||!k||k.auf||k.ok)return;
@@ -32,7 +32,7 @@ WH.MINI.memory=function(stufe,fertig){
     });
   };
   m.tap=(tx,ty)=>{const i=karten.findIndex(k=>tx>=k.x&&tx<k.x+cw&&ty>=k.y&&ty<k.y+ch);if(i>=0){m.cursor=i;dreh(karten[i]);}};
-  m.dir=d=>{m.cursorAn=true;const n=karten.length;if(d===2)m.cursor=(m.cursor+n-1)%n;if(d===3)m.cursor=(m.cursor+1)%n;if(d===1)m.cursor=(m.cursor+n-4)%n;if(d===0)m.cursor=(m.cursor+4)%n;};
+  m.dir=d=>{m.cursorAn=true;const n=karten.length;if(d===2)m.cursor=(m.cursor+n-1)%n;if(d===3)m.cursor=(m.cursor+1)%n;if(d===1)m.cursor=(m.cursor+n-cols)%n;if(d===0)m.cursor=(m.cursor+cols)%n;};
   m.a=()=>{m.cursorAn=true;dreh(karten[m.cursor]);};
   m.cheat=()=>{m.ende=fertig;};
   m.status=()=>m.sieg?'Geschafft!':`Memory · Paare: ${m.paare} / ${p} · Tippe Karten an`;
@@ -42,7 +42,7 @@ WH.MINI.memory=function(stufe,fertig){
 /* ---------- Schneemann bauen ---------- */
 WH.MINI.schneemann=function(stufe,fertig){
   const G=122,MX=80;
-  const m={aufgabe:'Bau einen Schneemann!',d:[22,16,11],teile:[],cur:0,x:24,dir:1,sp:[45,60,78][stufe],tol:[0.75,0.55,0.4][stufe],fall:null,msg:'',fertigT:0,zeit:0};
+  const m={aufgabe:'Bau Schneemänner!',d:[22,16,11],teile:[],cur:0,x:24,dir:1,sp:[45,60,78][stufe],tol:[0.75,0.55,0.4][stufe],fall:null,msg:'',fertigT:0,zeit:0,runde:1,runden:[2,3,3][stufe],fertige:[]};
   function ball(x,cx,cy,d){const r=Math.floor(d/2);kreis(x,cx,cy+1,r+1,'#2a1e2e');kreis(x,cx+1,cy+1,r,'#b7c4dc');kreis(x,cx,cy,r,'#f4f8ff');x.fillStyle='#ffffff';x.fillRect(cx-r+3,cy-r+3,3,1);}
   function fallen(){
     if(m.fall||m.cur>2||m.fertigT)return;
@@ -58,13 +58,16 @@ WH.MINI.schneemann=function(stufe,fertig){
       else{f.vy+=300*dt;f.y+=f.vy*dt;if(f.y>=f.zy){f.y=f.zy;
         if(f.ok){m.teile.push({x:Math.round(f.x),y:f.zy,d:f.d});m.cur++;m.fall=null;if(m.cur>2)m.fertigT=1.4;}
         else{f.roll=f.x<f.base?-1:1;f.vy=-50;m.msg='Hoppla, runtergerollt! Nochmal.';}}}}
-    if(m.fertigT>0){m.fertigT-=dt;if(m.fertigT<=0)m.ende=fertig;}
+    if(m.fertigT>0){m.fertigT-=dt;if(m.fertigT<=0){
+      m.fertigT=0;if(m.runde<m.runden){m.fertige.push(m.runde);m.runde++;m.teile=[];m.cur=0;m.x=24;m.dir=1;m.sp*=1.12;m.msg='';}
+      else m.ende=fertig;}}
   };
   m.draw=x=>{
     for(let j=0;j<SH;j+=T)for(let i=0;i<SW;i+=T)x.drawImage(WH.kachel(j<16?'T':'.',(i*7+j*3)/16|0),i,j);
     for(let i=8;i<SW;i+=T)x.drawImage(WH.kachel('T',i),i,10);
     x.drawImage(WH.sprite('jan',3,0),12,G-14);x.drawImage(WH.sprite('elli',2,0),132,G-14);
     x.fillStyle='#8f9bb8';x.fillRect(MX-9,G+2,19,1);x.fillRect(MX-1,G+3,3,1);
+    m.fertige.forEach((r,i)=>{const sx=i%2?126:34,sy=G+4;x.drawImage(WH.schneemannBild,sx-8,sy-24);});
     m.teile.forEach(t=>ball(x,t.x,t.y,t.d));
     if(m.cur>2){const[u,mi,o]=m.teile;
       x.fillStyle='#5a3a26';x.fillRect(mi.x-13,mi.y-3,6,1);x.fillRect(mi.x+8,mi.y-3,6,1);x.fillRect(mi.x-14,mi.y-5,1,2);x.fillRect(mi.x+14,mi.y-5,1,2);
@@ -77,7 +80,7 @@ WH.MINI.schneemann=function(stufe,fertig){
     else if(m.cur<=2){ball(x,Math.round(m.x),34,m.d[m.cur]);x.fillStyle='#ffffff60';for(let j=48;j<G-4;j+=6)x.fillRect(Math.round(m.x),j,1,2);}
   };
   m.tap=()=>fallen();m.a=()=>fallen();m.cheat=()=>{m.ende=fertig;};
-  m.status=()=>m.msg||(m.cur>2?'Fertig! Ein wunderschöner Schneemann.':`Schneemann · Kugel ${m.cur+1} / 3 · A oder Tippen zum Fallenlassen`);
+  m.status=()=>m.msg||(m.cur>2?(m.runde<m.runden?'Super! Gleich kommt der nächste.':'Fertig! Eine ganze Schneemann-Familie.'):`Schneemann ${m.runde} / ${m.runden} · Kugel ${m.cur+1} / 3 · A oder Tippen`);
   return m;
 };
 
@@ -97,7 +100,7 @@ WH.hintergrund=hintergrund;
 /* ---------- Fangen ---------- */
 WH.MINI.fangen=function(stufe,fertig,opt){
   const G=126,dinge=opt.dinge||['stern'],boese=opt.boese===undefined?'kohle':opt.boese,hg=opt.hintergrund||'wald';
-  const m={aufgabe:opt.aufgabe||'Fang so viele wie möglich!',x:76,dir:1,ziel:opt.ziel||[10,12,15][stufe],n:0,items:[],spawn:0.4,sp:[30,38,46][stufe],kr:boese?[0.18,0.24,0.3][stufe]:0,aua:0,sieg:0,zeit:0,tx:null,lauf:false};
+  const m={aufgabe:opt.aufgabe||'Fang so viele wie möglich!',x:76,dir:1,ziel:opt.ziel||[15,18,22][stufe],n:0,items:[],spawn:0.4,sp:[30,38,46][stufe],kr:boese?[0.18,0.24,0.3][stufe]:0,aua:0,sieg:0,zeit:0,tx:null,lauf:false};
   m.update=(dt,d)=>{m.zeit+=dt;
     if(m.sieg>0){m.sieg-=dt;if(m.sieg<=0)m.ende=fertig;return;}
     let v=d===2?-1:d===3?1:0;
@@ -124,7 +127,7 @@ WH.MINI.fangen=function(stufe,fertig,opt){
 
 /* ---------- Lichter (Merkspiel): vier Kugeln wie das Steuerkreuz ---------- */
 WH.MINI.lichter=function(stufe,fertig,opt){
-  const hg=opt.hintergrund||'huette',max=opt.laenge||[4,5,6][stufe];
+  const hg=opt.hintergrund||'huette',max=opt.laenge||[6,7,8][stufe];
   // Richtungen: 0 unten, 1 oben, 2 links, 3 rechts
   const K={1:{x:80,y:40,c:['#7a2228','#ff5a64']},2:{x:52,y:80,c:['#7a5a1a','#ffd86a']},3:{x:108,y:80,c:['#1d5a57','#6ff0e4']},0:{x:80,y:112,c:['#5a6078','#ffffff']}};
   const m={aufgabe:'Merk dir die Lichter!',seq:Array.from({length:max},()=>Math.random()*4|0),len:1,phase:'zeigen',i:0,tm:1.1,an:-1,eing:0,glow:[0,0,0,0],zeit:0,sieg:0};
@@ -166,24 +169,24 @@ function puzzleBild(){
   return c;
 }
 WH.MINI.puzzle=function(stufe,fertig,opt){
-  const bild=puzzleBild(),N=[40,70,110][stufe],ox=8,oy=24,ts=32;
-  const nb=i=>{const r=Math.floor(i/3),c=i%3,n=[];if(r>0)n.push(i-3);if(r<2)n.push(i+3);if(c>0)n.push(i-1);if(c<2)n.push(i+1);return n;};
-  let t=[0,1,2,3,4,5,6,7,8],e=8,last=-1;
-  do{for(let i=0;i<N;i++){const k=nb(e).filter(n=>n!==last);const n=k[Math.random()*k.length|0];t[e]=t[n];t[n]=8;last=e;e=n;}}while(t.every((v,i)=>v===i));
+  const N=opt.groesse||4,bild=puzzleBild(),ZUEGE=[60,100,150][stufe],ox=8,oy=24,ts=Math.floor(96/N),BS=ts*N,LEER=N*N-1;
+  const nb=i=>{const r=Math.floor(i/N),c=i%N,n=[];if(r>0)n.push(i-N);if(r<N-1)n.push(i+N);if(c>0)n.push(i-1);if(c<N-1)n.push(i+1);return n;};
+  let t=Array.from({length:N*N},(_,i)=>i),e=LEER,last=-1;
+  do{for(let i=0;i<ZUEGE;i++){const k=nb(e).filter(n=>n!==last);const n=k[Math.random()*k.length|0];t[e]=t[n];t[n]=LEER;last=e;e=n;}}while(t.every((v,i)=>v===i));
   const m={aufgabe:'Setz das Bild wieder zusammen!',zuege:0,sieg:0,zeit:0};
-  function schieb(i){if(m.sieg||!nb(e).includes(i))return;t[e]=t[i];t[i]=8;e=i;m.zuege++;if(t.every((v,j)=>v===j))m.sieg=1.6;}
+  const quelle=96/N;
+  function schieb(i){if(m.sieg||!nb(e).includes(i))return;t[e]=t[i];t[i]=LEER;e=i;m.zuege++;if(t.every((v,j)=>v===j))m.sieg=1.6;}
   m.update=dt=>{m.zeit+=dt;if(m.sieg>0){m.sieg-=dt;if(m.sieg<=0)m.ende=fertig;}};
   m.draw=x=>{x.fillStyle='#1b1f3b';x.fillRect(0,0,SW,SH);x.fillStyle='#232a5a';for(let j=0;j<SH;j+=8)for(let i=(j/8%2)*8;i<SW;i+=16)x.fillRect(i,j,8,8);
-    x.fillStyle='#ffcf5a';x.fillRect(ox-3,oy-3,ts*3+6,ts*3+6);x.fillStyle='#0c0f22';x.fillRect(ox-1,oy-1,ts*3+2,ts*3+2);
-    for(let i=0;i<9;i++){const v=t[i];if(v===8&&!m.sieg)continue;x.drawImage(bild,(v%3)*ts,Math.floor(v/3)*ts,ts,ts,ox+(i%3)*ts,oy+Math.floor(i/3)*ts,ts,ts);}
-    if(!m.sieg){x.fillStyle='#0c0f22';for(let j=1;j<3;j++){x.fillRect(ox+j*ts,oy,1,ts*3);x.fillRect(ox,oy+j*ts,ts*3,1);}}
+    x.fillStyle='#ffcf5a';x.fillRect(ox-3,oy-3,BS+6,BS+6);x.fillStyle='#0c0f22';x.fillRect(ox-1,oy-1,BS+2,BS+2);
+    for(let i=0;i<N*N;i++){const v=t[i];if(v===LEER&&!m.sieg)continue;x.drawImage(bild,(v%N)*quelle,Math.floor(v/N)*quelle,quelle,quelle,ox+(i%N)*ts,oy+Math.floor(i/N)*ts,ts,ts);}
+    if(!m.sieg){x.fillStyle='#0c0f22';for(let j=1;j<N;j++){x.fillRect(ox+j*ts,oy,1,BS);x.fillRect(ox,oy+j*ts,BS,1);}}
     x.fillStyle='#ffcf5a';x.fillRect(110,22,44,44);x.drawImage(bild,0,0,96,96,112,24,40,40);
     x.fillStyle='#f4ead8';x.fillRect(112,70,40,1);
     x.drawImage(WH.sprite('elli',0,0),114,96);x.drawImage(WH.sprite('jan',0,0),132,96);
   };
-  m.tap=(tx,ty)=>{const c=Math.floor((tx-ox)/ts),r=Math.floor((ty-oy)/ts);if(c<0||c>2||r<0||r>2)return;schieb(r*3+c);};
-  // Steuerkreuz: schiebt das Teil, das in diese Richtung in die Lücke rutschen würde
-  m.dir=d=>{const r=Math.floor(e/3),c=e%3;let i=-1;if(d===1&&r<2)i=e+3;if(d===0&&r>0)i=e-3;if(d===2&&c<2)i=e+1;if(d===3&&c>0)i=e-1;if(i>=0)schieb(i);};
+  m.tap=(tx,ty)=>{const c=Math.floor((tx-ox)/ts),r=Math.floor((ty-oy)/ts);if(c<0||c>=N||r<0||r>=N)return;schieb(r*N+c);};
+  m.dir=d=>{const r=Math.floor(e/N),c=e%N;let i=-1;if(d===1&&r<N-1)i=e+N;if(d===0&&r>0)i=e-N;if(d===2&&c<N-1)i=e+1;if(d===3&&c>0)i=e-1;if(i>=0)schieb(i);};
   m.a=()=>{};
   m.cheat=()=>{m.ende=fertig;};
   m.status=()=>m.sieg?'Das Bild ist wieder ganz!':`Puzzle · Züge: ${m.zuege} · Teil antippen oder Steuerkreuz`;
@@ -193,7 +196,7 @@ WH.MINI.puzzle=function(stufe,fertig,opt){
 /* ---------- Schlittenfahrt ---------- */
 WH.MINI.schlitten=function(stufe,fertig,opt){
   const G=118,X0=26;
-  const m={aufgabe:'Spring über die Hindernisse!',y:0,vy:0,obs:[],spawn:1.2,n:0,ziel:[8,10,13][stufe],sp:[70,82,96][stufe],aua:0,scroll:0,zeit:0,sieg:0};
+  const m={aufgabe:'Spring über die Hindernisse!',y:0,vy:0,obs:[],spawn:1.2,n:0,ziel:[14,17,20][stufe],sp:[70,82,96][stufe],aua:0,scroll:0,zeit:0,sieg:0};
   function spring(){if(m.y<=0&&!m.sieg){m.vy=120;}}
   m.update=dt=>{m.zeit+=dt;if(m.sieg>0){m.sieg-=dt;m.scroll+=m.sp*dt*0.4;if(m.sieg<=0)m.ende=fertig;return;}
     m.scroll+=m.sp*dt;m.aua=Math.max(0,m.aua-dt);
@@ -237,7 +240,7 @@ function pfeil(x,cx,cy,d,farbe,rand){
 const PFARBE={1:'#ff5a64',0:'#6ff0e4',2:'#ffd86a',3:'#e0a0ff'};
 const MELODIE=[392,440,494,523,494,440,392,330,349,392,440,392,349,330,294,330];
 WH.MINI.tanzen=function(stufe,fertig,opt){
-  const bpm=[80,96,108][stufe],beat=60/bpm,anzahl=opt.anzahl||[18,22,26][stufe],noetig=Math.ceil(anzahl*0.7),hg=opt.hintergrund||'huette';
+  const bpm=[80,96,108][stufe],beat=60/bpm,anzahl=opt.anzahl||[30,36,42][stufe],noetig=Math.ceil(anzahl*0.7),hg=opt.hintergrund||'huette';
   const HX=22,LY=46,SPEED=58,G=124;
   const m={aufgabe:'Tanzt zusammen!',t:0,notes:[],hits:0,fb:'',fbT:0,pause:0,sieg:0,zeit:0,schlag:-1,dreh:0,herzen:[],msg:''};
   function neu(){m.notes=[];let t=2.4;for(let i=0;i<anzahl;i++){m.notes.push({t,d:Math.random()*4|0,st:0});t+=beat*(Math.random()<0.22?2:1);}m.t=0;m.hits=0;m.schlag=-1;}

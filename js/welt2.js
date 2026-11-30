@@ -188,7 +188,7 @@ WH.FIGUREN.push(
       await g.sag("bernd","Moin, {du}! Die Vögel finden bei dem vielen Schnee kaum Futter.");
       await g.sag("bernd","Ich schüttel die große Tanne, und du fängst die Zapfen auf. Aber Vorsicht vor den Eiszapfen!");
       const i=await g.wahl("bernd","Bereit?",["Klar!","Gleich"]);if(i!==0)return g.sag("bernd","Ich warte hier.");
-      await g.minispiel("fangen",0,{dinge:["zapfen"],boese:"eiszapfen",hintergrund:"wald",ziel:10});
+      await g.minispiel("fangen",0,{dinge:["zapfen"],boese:"eiszapfen",hintergrund:"wald",ziel:15});
       await g.sag("bernd","Prima! Damit kommen die Vögel gut über den Winter.");
       await g.sag("bernd","Beim Schütteln ist übrigens das hier aus der Krone gefallen.");
       g.setze("d9_splitter");await g.splitter();g.ziel("Elli wartet beim Holzstapel.");return;
@@ -415,7 +415,7 @@ WH.FIGUREN.push(
     await g.sag("elli","Heute Nacht regnet es Sternschnuppen. Fängst du eine für mich?");
     const i=await g.wahl("elli","",["Für dich alle","Ich versuch's"]);
     await g.sag("elli",i===0?"Angeber. Süßer Angeber.":"Mehr will ich gar nicht.");
-    await g.minispiel("fangen",1,{dinge:["stern"],boese:null,hintergrund:"nacht",ziel:12,aufgabe:"Fang die Sternschnuppen!"});
+    await g.minispiel("fangen",1,{dinge:["stern"],boese:null,hintergrund:"nacht",ziel:18,aufgabe:"Fang die Sternschnuppen!"});
     await g.sag("elli","So viele! Jetzt musst du dir was wünschen.");
     const w=await g.wahl("elli","Was hast du dir gewünscht?",["Verrat ich nicht","Dass dieser Moment bleibt"]);
     await g.sag("elli",w===0?"Okay. Ich hab mir dasselbe gewünscht wie du. Wetten?":"…Ich auch.");
@@ -635,7 +635,7 @@ erweitern("bruno",async g=>{
     await g.sag("bruno","{du}! Gerade rechtzeitig. Ich backe für das Lichterfest und mir fehlen Hände.");
     await g.sag("bruno","Ich werf dir die Zutaten zu, du fängst. Aber keine verbrannten Kekse!");
     const i=await g.wahl("bruno","Bereit?",["Her damit!","Gleich"]);if(i!==0){await g.sag("bruno","Der Ofen wartet nicht ewig!");return;}
-    await g.minispiel("fangen",1,{dinge:["ei","mehl","zimtstern"],boese:"kohle",hintergrund:"baeckerei",ziel:12,aufgabe:"Fang die Zutaten!"});
+    await g.minispiel("fangen",1,{dinge:["ei","mehl","zimtstern"],boese:"kohle",hintergrund:"baeckerei",ziel:18,aufgabe:"Fang die Zutaten!"});
     await g.sag("bruno","Perfekt! Das werden die besten Plätzchen aller Zeiten.");
     await g.sag("bruno","Und schon wieder steckte was im Teig. Langsam glaub ich, der Stern mag meine Bäckerei.");
     g.setze("d20_splitter");await g.splitter();g.ziel("Elli wartet vor der Bäckerei.");return;

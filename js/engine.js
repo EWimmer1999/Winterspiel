@@ -309,7 +309,7 @@ function dunkel(cx,cy,x0,y0,x1,y1){
 }
 function frame(dt){
   S.zeit+=dt;
-  if(S.mini){S.mini.laufzeit=(S.mini.laufzeit||0)+dt;$('skipKnopf').hidden=!(S.mini.laufzeit>75&&S.mini.cheat&&!S.mini.ende);
+  if(S.mini){S.mini.laufzeit=(S.mini.laufzeit||0)+dt;$('skipKnopf').hidden=!(S.mini.laufzeit>120&&S.mini.cheat&&!S.mini.ende);
     const tanz=S.mini.name==='tanzen';if(tanz!==S.musikPause){S.musikPause=tanz;WH.audio.musik(!tanz);}
     S.mini.update(dt,richtung());S.mini.draw(ctx);if(S.mini.status)$('ziel').textContent=S.mini.status();
     if(S.mini.ende){const m=S.mini;S.mini=null;$('skipKnopf').hidden=true;if(S.musikPause){S.musikPause=false;WH.audio.musik(true);}$('ziel').textContent=SAVE.ziel?ersetze(SAVE.ziel):'';m.ende();}}

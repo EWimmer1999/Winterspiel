@@ -268,10 +268,19 @@ function figur(look,dir,bild){
     if(richtung===0){R(4,-1,8,3,"#1e1a26");R(2,2,12,1,"#1e1a26");R(4,1,8,1,"#d8434e");R(3,3,1,3,H);R(12,3,1,3,H);R(4,7,8,2,H);R(6,6,4,1,H);}
     else if(richtung===1){R(4,-1,8,3,"#1e1a26");R(2,2,12,1,"#1e1a26");R(4,1,8,1,"#d8434e");R(3,3,10,5,H);}
     else{R(4,-1,8,3,"#1e1a26");R(2,2,12,1,"#1e1a26");R(4,1,8,1,"#d8434e");R(8,3,5,4,H);R(3,7,5,2,H);}
+  }else if(st==="lang"){
+    if(richtung===0){R(3,0,10,4,H);R(2,2,2,9,H);R(12,2,2,9,H);R(3,3,1,3,H);R(12,3,1,3,H);R(4,0,3,1,H2);R(2,6,1,3,H2);}
+    else if(richtung===1){R(3,0,10,10,H);R(2,2,1,9,H);R(13,2,1,9,H);R(5,1,2,7,H2);R(9,2,1,6,H2);}
+    else{R(3,0,10,3,H);R(7,2,6,9,H);R(10,9,3,2,H);R(8,1,3,1,H2);R(10,4,1,5,H2);}
   }else{ // kurz
-    if(richtung===0){R(3,0,10,3,H);R(3,3,1,2,H);R(12,3,1,2,H);}
-    else if(richtung===1){R(3,0,10,7,H);}
-    else{R(3,0,10,3,H);R(8,2,5,4,H);}
+    if(richtung===0){R(3,0,10,3,H);R(3,3,1,2,H);R(12,3,1,2,H);R(4,0,4,1,H2);R(9,1,2,1,H2);}
+    else if(richtung===1){R(3,0,10,7,H);R(5,1,3,1,H2);R(9,3,2,1,H2);}
+    else{R(3,0,10,3,H);R(8,2,5,4,H);R(5,0,4,1,H2);}
+  }
+  if(look.langHaar){const L=look.haar,L2=look.haar2||look.haar;
+    if(richtung===0){R(2,3,2,8,L);R(12,3,2,8,L);if(look.locken){[[2,4],[3,7],[2,9],[13,5],[12,8],[13,10]].forEach(([a,b])=>R(a,b,1,1,L2));}else{R(2,5,1,4,L2);}}
+    else if(richtung===1){R(2,3,12,8,L);if(look.locken){[[4,4],[8,5],[11,4],[6,8],[10,9],[3,9]].forEach(([a,b])=>R(a,b,1,1,L2));}else{R(5,4,2,6,L2);}}
+    else{R(7,3,6,8,L);if(look.locken){[[8,4],[11,6],[9,9],[12,9]].forEach(([a,b])=>R(a,b,1,1,L2));}else{R(10,4,1,5,L2);}}
   }
   umriss(c);
   return dir===3?spiegeln(c):c;
@@ -279,12 +288,12 @@ function figur(look,dir,bild){
 WH.LOOKS={
   jan:{frisur:"locken",haar:"#6b3f22",haar2:"#94603a",bart:"#4f2e18",mantel:"#3f6fb0",mantel2:"#2e5590",schal:"#d8434e",schalEnde:true,hose:"#3a3f5c",schuh:"#2a2233"},
   elli:{frisur:"geteilt",haar:"#e0383e",haarR:"#17131f",mantel:"#2f9f9a",mantel2:"#22807b",schal:"#ffcf5a",schalEnde:true,hose:"#3a3346",schuh:"#1e1a26"},
-  bruno:{frisur:"koch",haar:"#7a5030",mantel:"#c98a4a",mantel2:"#a86e36",schal:"#f4f4f4",schuerze:true,hose:"#4a3a30",schuh:"#2a2233"},
-  hilde:{frisur:"dutt",haar:"#c98a4a",haar2:"#a86e36",mantel:"#7a4a8a",mantel2:"#5e3870",schal:"#ffcf5a",hose:"#3a2a40",schuh:"#2a2233"},
-  paula:{frisur:"muetze",haar:"#a85a2a",muetze:"#3f6fb0",muetze2:"#2e5590",mantel:"#3f6fb0",mantel2:"#2e5590",schal:"#ffcf5a",knoepfe:"#ffcf5a",hose:"#2e3a5c",schuh:"#1e1a26"},
+  bruno:{frisur:"koch",haar:"#7a5030",haar2:"#9a6a40",langHaar:true,mantel:"#c98a4a",mantel2:"#a86e36",schal:"#f4f4f4",schuerze:true,hose:"#4a3a30",schuh:"#2a2233"},
+  hilde:{frisur:"lang",haar:"#4a2a18",haar2:"#6b4028",mantel:"#7a4a8a",mantel2:"#5e3870",schal:"#ffcf5a",hose:"#3a2a40",schuh:"#2a2233"},
+  paula:{frisur:"muetze",haar:"#e8c868",haar2:"#fff0a8",muetze:"#3f6fb0",muetze2:"#2e5590",mantel:"#3f6fb0",mantel2:"#2e5590",schal:"#ffcf5a",knoepfe:"#ffcf5a",hose:"#2e3a5c",schuh:"#1e1a26"},
   bernd:{frisur:"muetze",haar:"#5a3a26",bart:"#5a3a26",muetze:"#3f7a5c",muetze2:"#2e5e4e",mantel:"#8a5a36",mantel2:"#6b4428",schal:"#d8434e",hose:"#3a3f2c",schuh:"#2a2233"},
-  grete:{frisur:"kurz",haar:"#4a3020",mantel:"#b8343e",mantel2:"#8e2a35",schal:"#2a2233",hose:"#3a2a30",schuh:"#2a2233"},
-  otto:{frisur:"hut",haar:"#c8c8d4",mantel:"#3f7a5c",mantel2:"#2e5e4e",schal:"#d8434e",knoepfe:"#ffcf5a",hose:"#2a2a3a",schuh:"#1e1a26"}
+  grete:{frisur:"kurz",haar:"#a8844a",haar2:"#c8a466",mantel:"#b8343e",mantel2:"#8e2a35",schal:"#2a2233",hose:"#3a2a30",schuh:"#2a2233"},
+  otto:{frisur:"hut",haar:"#a8844a",haar2:"#c8a466",langHaar:true,locken:true,mantel:"#3f7a5c",mantel2:"#2e5e4e",schal:"#d8434e",knoepfe:"#ffcf5a",hose:"#2a2a3a",schuh:"#1e1a26"}
 };
 const SPR={};
 for(const n in WH.LOOKS){SPR[n]=[0,1,2,3].map(d=>[0,1,2].map(b=>figur(WH.LOOKS[n],d,b)));}
