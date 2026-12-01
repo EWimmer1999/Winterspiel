@@ -115,7 +115,6 @@ function wahl(wer,frage,optionen){
     const nurAntwort=!String(frage||'').trim();
     dlg.offen=true;box.hidden=false;dweiter.hidden=true;zeigeSprecher(nurAntwort?'jan':wer);dwahl.innerHTML='';
     dtext.classList.toggle('leer',nurAntwort);
-    if(!nurAntwort&&wer!=='jan'){const l=document.createElement('div');l.className='wahlwer';l.textContent=`${WH.NAMEN.jan} antwortet:`;dwahl.appendChild(l);}
     const knoepfe=optionen.map((o,i)=>{const b=document.createElement('button');b.className='wahlknopf';b.textContent=ersetze(o);b.addEventListener('click',ev=>{ev.stopPropagation();dlg.wahl.waehlen(i);});dwahl.appendChild(b);return b;});
     dlg.wahl={i:0,knoepfe,waehlen:i=>{dlg.wahl=null;dlg.offen=false;box.hidden=true;dwahl.innerHTML='';res(i);}};
     const mark=()=>knoepfe.forEach((b,j)=>b.classList.toggle('aktiv',j===dlg.wahl.i));
