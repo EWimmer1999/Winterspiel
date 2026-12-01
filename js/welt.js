@@ -81,7 +81,7 @@ WH.KARTEN={
     "__________",
     "____xx____"],
     objekte:[{x:6,y:5,w:2,h:1,oy:2,bild:g=>(g.aktiv(4)&&!g.f("d4_mimi_heim"))?WH.terrariumBild.eins:WH.terrariumBild.beide}],
-    warps:[{x:4,y:7,ziel:"dorf",zx:5,zy:7,dir:0},{x:5,y:7,ziel:"dorf",zx:5,zy:7,dir:0}]
+    warps:[{x:4,y:7,ziel:"dorf",zx:5,zy:7,dir:0,wann:g=>!(g.aktiv(1)&&!g.f("d1_schal")&&!g.f("d1_elli"))},{x:5,y:7,ziel:"dorf",zx:5,zy:7,dir:0,wann:g=>!(g.aktiv(1)&&!g.f("d1_schal")&&!g.f("d1_elli"))}]
   },
   baeckerei:{titel:"Bäckerei Tim",boden:[
     "wwwwwwwwww",
@@ -141,6 +141,12 @@ WH.FIGUREN=[
   {id:"s_post",karte:"dorf",typ:"schild",x:23,y:16,aktion:async g=>{await g.sag("","„Post Lichtenau. Wir bringen alles an. Fast immer.“");}},
   {id:"s_sued",karte:"dorf",typ:"schild",x:14,y:22,aktion:async g=>{await g.sag("",g.f("weg_frei")?"„Südweg: Tannenwald“. Der Weg ist frisch freigeschaufelt.":"„Südweg: Tannenwald“. Eine riesige Schneeverwehung versperrt den Weg.");}},
 
+  /* ---- Tag 1: Schal aus dem Regal ---- */
+  ...[3,4].map(x=>({id:"regal"+x,karte:"haus",typ:"unsichtbar",x,y:1,aktion:async g=>{
+    if(g.aktiv(1)&&!g.f("d1_schal")){g.setze("d1_schal");await g.gib("schal","Du wickelst dir deinen roten Schal um den Hals. Er riecht ein bisschen nach Ellis Parfum.");g.ziel("Geh nach draußen und such Elli.");return;}
+    await g.sag("","Ein Regal voller Bücher, Brettspiele und eingerahmter Fotos von euch beiden.");
+  }})),
+
   /* ---- Vor dem 1. Dezember: Elli besucht Jan zum Geburtstag ---- */
   {id:"elli_vor",karte:"haus",typ:"npc",sprite:"elli",x:4,y:4,dir:2,istElli:true,wann:g=>!g.f("vorintro")&&g.kapitel===0&&!g.fertig(1),aktion:async g=>{await WH.VORINTRO(g);}},
 
@@ -172,16 +178,27 @@ WH.FIGUREN=[
     await g.sag("jan","24? So viele Tage sind es noch bis Heiligabend.");
     const i=await g.wahl("elli","Dann finden wir jeden Tag einen. Zusammen. Abgemacht?",["Abgemacht!","Nur wenn du mitkommst."]);
     await g.sag("elli",i===0?"Wusste ich doch.":"Als ob ich dich allein gehen lasse.");
-    await g.sag("elli","Einer ist direkt beim großen Baum auf dem Dorfplatz gelandet. Komm mit!");
-    g.setze("d1_elli");g.ziel("Such den Splitter beim großen Baum auf dem Dorfplatz.");
+    await g.sag("elli","Einer muss ganz hier in der Nähe gelandet sein. Aber wo?");
+    await g.sag("elli","Lass uns rumfragen. Tim backt um diese Zeit schon, und Freddy baut immer früh ihren Marktstand auf.");
+    await g.sag("elli","Ich geh schon mal zum großen Baum und schau mich da um.");
+    g.setze("d1_elli");g.ziel("Frag Tim in der Bäckerei und Freddy auf dem Markt, ob sie etwas gesehen haben.");
   }},
   {id:"elli_k1b",karte:"dorf",typ:"npc",sprite:"elli",istElli:true,x:13,y:12,dir:0,wann:ELLI_ORTE[1],aktion:async g=>{
-    if(!g.f("d1_splitter"))return g.sag("elli","Er muss hier irgendwo sein. Da drüben glitzert doch was!");
+    if(!g.f("d1_splitter")){
+      if(!g.f("d1_lennard")){const n=(g.f("d1_tim")?1:0)+(g.f("d1_freddy")?1:0);
+        return g.sag("elli",n===0?"Hast du schon rumgefragt? Tim ist in der Bäckerei, Freddy auf dem Markt.":n===1?"Gut! Frag noch die andere Hälfte vom Dorf. Also… die andere Person.":"Tim und Freddy haben was gesehen? Erzähl's Lennard, der läuft hier auf dem Platz rum. Der kennt jeden Winkel.");}
+      return g.sag("elli","Lennard meint, er liegt hier irgendwo am Baum! Schau mal unten im Schnee, da glitzert doch was!");
+    }
     await g.sag("elli","Du hast ihn! Der Erste!");
+    await g.sag("","Der Splitter ist warm und summt ganz leise, als würde er sich freuen, gefunden worden zu sein.");
+    if(!g.hat("sternenglas")){await g.sag("elli","Warte, ich hab extra was mitgebracht.");await g.gib("sternenglas","Elli gibt dir ein kleines Einmachglas. Der Splitter darin leuchtet wie ein Glühwürmchen.");}
+    await g.sag("elli","Da sammeln wir sie alle rein. Einen pro Tag.");
     await g.sag("elli","Wenn wir alle 24 haben, setzen wir den Stern an Heiligabend wieder zusammen. Dann leuchtet der Baum wie jedes Jahr.");
     await g.sag("jan","Und wenn wir es nicht schaffen?");
     await g.sag("elli","Dann leuchte halt ich. Spaß. Wir schaffen das.");
-    await g.sag("elli","Es ist schon spät. Komm, wir gehen nach Hause. Morgen suchen wir weiter.");
+    const blick=await g.wahl("elli","Schau mal nach oben. Ohne den Stern sieht der Himmel ganz leer aus.",["Noch.","Du leuchtest doch."]);
+    await g.sag("elli",blick===0?"Noch. Genau das wollte ich hören.":"Charmeur. Aber… danke.");
+    await g.sag("elli","Es ist schon spät. Komm, wir gehen nach Hause. Die Geckos haben sich bestimmt total erschreckt.");
     await g.kapitelEnde();
   }},
   {id:"elli_k2",karte:"dorf",typ:"npc",sprite:"elli",istElli:true,x:7,y:17,dir:2,wann:ELLI_ORTE[2],aktion:async g=>{
@@ -232,7 +249,7 @@ WH.FIGUREN=[
   }},
 
   /* ---- Tag 1: der erste Splitter ---- */
-  {id:"splitter1",karte:"dorf",typ:"ding",ding:"splitter",x:14,y:13,wann:g=>g.aktiv(1)&&g.f("d1_elli")&&!g.f("d1_splitter"),aktion:async g=>{
+  {id:"splitter1",karte:"dorf",typ:"ding",ding:"splitter",x:14,y:13,wann:g=>g.aktiv(1)&&g.f("d1_lennard")&&!g.f("d1_splitter"),aktion:async g=>{
     await g.sag("","Da glitzert etwas im Schnee. Warm und golden, wie ein kleines Stück Sonne.");
     g.setze("d1_splitter");await g.splitter();g.ziel("Sprich mit Elli am großen Baum.");
   }},
@@ -251,13 +268,29 @@ WH.FIGUREN=[
       await g.sag("otto","Und noch was: Wir haben die Schneeverwehung am Südweg weggeschaufelt. Dahinter beginnt der Tannenwald.");
       g.setze("weg_frei");g.ziel("Erzähl Elli auf dem Dorfplatz von deinem Sieg.");return;
     }
-    if(g.aktiv(1))return g.sag("otto","Der Stern! Ausgerechnet dieses Jahr. Ohne ihn gibt es kein Lichterfest an Heiligabend…");
+    if(g.aktiv(1)){
+      if(!g.f("d1_elli")||g.f("d1_splitter"))return g.sag("otto","Der Stern! Ausgerechnet dieses Jahr. Ohne ihn gibt es kein Lichterfest an Heiligabend…");
+      if(g.f("d1_lennard"))return g.sag("otto","Unten am Baum, auf der Seite zum Markt! Ich hab's genau gesehen. Na ja, fast genau.");
+      if(!(g.f("d1_tim")&&g.f("d1_freddy"))){
+        await g.sag("otto","Der Stern ist kaputt? Ich lag im Bett und hab nur den Knall gehört. Fast wäre mir die Schlafmütze vom Kopf geflogen.");
+        return g.sag("otto",`Frag mal ${!g.f("d1_tim")&&!g.f("d1_freddy")?"Tim und Freddy":!g.f("d1_tim")?"Tim":"Freddy"}. Die sind immer früh auf.`);
+      }
+      await g.sag("jan","Tim hat das Leuchten über dem Dorfplatz gesehen. Und Freddy sagt, es ist Richtung großer Baum geflogen.");
+      await g.sag("otto","Dorfplatz… großer Baum… Natürlich! Ich hab vorhin was glitzern sehen, unten am Stamm. Ich dachte, das wär Lametta.");
+      g.setze("d1_lennard");g.ziel("Such den Splitter unten am großen Baum.");return;
+    }
     return plaudern(g,"otto",["Guten Tag, {du}! Schönes Wetter für einen Spaziergang.","Wenn der Baum an Heiligabend leuchtet, gibt es Punsch für alle. Und den ersten Tanz unterm Baum. Tradition in Lichtenau!","Ich hab gehört, du suchst Sternsplitter. Sehr löblich, mein Freund!","Elli und du, ihr seid echt ein schönes Paar. Sag ich ja schon lange."]);
   }},
 
   /* ---- Bäcker Tim ---- */
   {id:"bruno",karte:"baeckerei",typ:"npc",sprite:"bruno",x:3,y:2,dir:0,aktion:async g=>{
     if(briefOffen(g,"bruno"))return briefAbgeben(g,"bruno","Post für mich? Oh, eine Mehllieferung. Endlich! Danke, {du}.");
+    if(g.aktiv(1)&&g.f("d1_elli")&&!g.f("d1_tim")){
+      await g.sag("bruno","{du}! Hast du den Knall auch gehört? Mir ist vor Schreck ein ganzes Blech Brötchen runtergefallen.");
+      await g.sag("bruno","Ich stand am Fenster. Da kam ein goldenes Leuchten runter, genau über dem Dorfplatz!");
+      g.setze("d1_tim");g.ziel(g.f("d1_freddy")?"Erzähl Lennard auf dem Dorfplatz, was Tim und Freddy gesehen haben.":"Frag jetzt noch Freddy auf dem Markt.");return;
+    }
+    if(g.aktiv(1)&&g.f("d1_tim"))return g.sag("bruno","Über dem Dorfplatz, ganz sicher! Und jetzt muss ich neue Brötchen backen.");
     if(g.aktiv(2)){
       if(!g.f("d2_bruno")){
         await g.sag("bruno","{du}! Eine Katastrophe! Meine drei Sternausstecher sind verschwunden!");
@@ -287,6 +320,12 @@ WH.FIGUREN=[
   /* ---- Marktfrau Freddy ---- */
   {id:"hilde",karte:"dorf",typ:"npc",sprite:"hilde",x:13,y:20,dir:0,aktion:async g=>{
     if(briefOffen(g,"hilde"))return briefAbgeben(g,"hilde","Ein Brief von meiner Oma! Sie kommt an Weihnachten. Ach, ich freu mich so.");
+    if(g.aktiv(1)&&g.f("d1_elli")&&!g.f("d1_freddy")){
+      await g.sag("hilde","Oh, {du}! Ich hab gerade meinen Stand aufgebaut, da ist was Goldenes über mich drübergeflogen. Zisch!");
+      await g.sag("hilde","Es ist Richtung großer Baum geflogen. Mein Lebkuchen-Schild wackelt immer noch.");
+      g.setze("d1_freddy");g.ziel(g.f("d1_tim")?"Erzähl Lennard auf dem Dorfplatz, was Tim und Freddy gesehen haben.":"Frag jetzt noch Tim in der Bäckerei.");return;
+    }
+    if(g.aktiv(1)&&g.f("d1_freddy"))return g.sag("hilde","Richtung großer Baum! Zisch, sag ich dir.");
     if(g.aktiv(3)&&!g.f("d3_splitter")){
       await g.sag("hilde","Ach herrje, mein Glückskartenspiel ist ganz durcheinandergeraten!");
       await g.sag("hilde","Wer alle Paare findet, bekommt meinen Hauptgewinn. Der funkelt seit gestern Nacht so schön.");
@@ -301,6 +340,7 @@ WH.FIGUREN=[
 
   /* ---- Postbote Gerrit & Katze Lady Gecklinger ---- */
   {id:"paula_drin",karte:"post",typ:"npc",sprite:"paula",x:4,y:2,dir:0,wann:g=>!(g.aktiv(4)&&!g.f("d4_fertig_paula")),aktion:async g=>{
+    if(g.aktiv(1)&&!g.f("d1_splitter"))return g.sag("paula","Hast du den Knall gehört? Ich dachte erst, mein ganzes Paketregal ist umgefallen. Frag mal Tim oder Freddy, die waren schon draußen.");
     if(g.aktiv(5)){
       if(!g.f("d5_briefe")){
         await g.sag("paula","{du}! Gut, dass du kommst. Lady Gecklinger ist gestern quer über meinen Tresen geflitzt und hat die ganze Post durcheinandergebracht.");
@@ -351,6 +391,7 @@ WH.FIGUREN=[
   }},
   {id:"mimi_heim",karte:"dorf",typ:"npc",sprite:"mimi",x:28,y:18,dir:0,festeRichtung:true,wann:()=>false,aktion:async()=>{}},
   ...[6,7].map(x=>({id:"terrarium"+x,karte:"haus",typ:"unsichtbar",x,y:5,aktion:async g=>{
+    if(g.aktiv(1)&&!g.f("d1_splitter"))return g.sag("","Herr Tokeh und Lady Gecklinger haben sich vor Schreck unter ihren Stein verkrochen. Nur zwei Schwanzspitzen gucken raus.");
     if(g.aktiv(4)&&!g.f("d4_mimi_heim"))return g.sag("","Herr Tokeh sitzt allein unter der Wärmelampe und starrt vorwurfsvoll auf die offene Klappe. Lady Gecklinger ist weg!");
     await plaudern(g,"",["Herr Tokeh und Lady Gecklinger liegen gemütlich unter der Wärmelampe.","Lady Gecklinger trägt heute ihre rote Schleife. Herr Tokeh tut so, als würde er es nicht bemerken.","Herr Tokeh leckt sich übers Auge. Sehr würdevoll.","Die beiden blinzeln dich an. Das ist Gecko für „Wo bleibt die Grille?“"]);
   }}))
@@ -378,6 +419,10 @@ WH.VORINTRO=async g=>{
 
 /* ------------------------------ Auslöser (beim Betreten) ------------------------------ */
 WH.AUSLOESER=[
+  {karte:"haus",x:4,y:7,w:2,h:1,wann:g=>g.aktiv(1)&&!g.f("d1_schal")&&!g.f("d1_elli"),aktion:async g=>{
+    await g.sag("jan","Brrr! Ohne Schal geh ich bei dem Wetter nirgendwo hin.");
+    await g.bewege("jan","U");
+  }},
   {karte:"dorf",x:15,y:24,w:2,h:1,wann:g=>g.f("weg_frei"),aktion:async g=>{
     await g.sag("","Hinter den Bäumen liegt der Tannenwald, still und tief verschneit.");
     await g.sag("jan","Den erkunden wir zusammen. Bald.");
@@ -394,7 +439,9 @@ WH.KAPITEL=[
     await g.sag("","KRRRACH! Ein greller Blitz erhellt das ganze Haus.");
     await g.sag("jan","Was war das denn?! Elli?");
     await g.sag("","Ellis Seite vom Bett ist leer, und die Haustür steht einen Spalt offen.");
-    g.ziel("Geh nach draußen und such Elli.");
+    await g.sag("jan","Ihr Mantel ist auch weg. Sie ist bestimmt draußen.");
+    await g.sag("jan","Bei der Kälte aber nicht ohne meinen Schal.");
+    g.ziel("Hol deinen Schal aus dem Regal an der Wand und such dann Elli draußen.");
   }},
   {titel:"Zimtsterne in Gefahr",ziel:"Elli wartet vor der Bäckerei."},
   {titel:"Der Weihnachtsmarkt",ziel:"Auf dem Weihnachtsmarkt ist was los. Elli wartet dort auf dich."},

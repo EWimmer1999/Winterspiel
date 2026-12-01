@@ -89,11 +89,11 @@ const dbx=dbild.getContext('2d');dbx.imageSmoothingEnabled=false;
 box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();if(dlg.offen&&!dlg.wahl)weiterDialog();});
 function zeigeSprecher(wer){
   const name=wer?(WH.NAMEN[wer]||wer):'';
-  dname.textContent=name;dname.hidden=!name;
+  dname.textContent=name;dname.hidden=!name;dname.style.color=wer==='jan'?'#3f6fb0':'';
   dbx.clearRect(0,0,32,32);
   if(wer&&WH.hatSprite(wer)){dbild.hidden=false;dbx.drawImage(WH.sprite(wer,0,0),0,0,16,16,0,0,32,32);}else dbild.hidden=true;
   box.classList.toggle('ohneBild',dbild.hidden);
-  dtext.classList.toggle('erz',!wer);
+  dtext.classList.toggle('erz',!wer);dtext.classList.remove('leer');
 }
 function tippe(s,fertig){
   clearInterval(dlg.tip);dlg.voll=s;
@@ -112,12 +112,15 @@ function weiterDialog(){
 }
 function wahl(wer,frage,optionen){
   return new Promise(res=>{
-    dlg.offen=true;box.hidden=false;dweiter.hidden=true;zeigeSprecher(wer);dwahl.innerHTML='';
+    const nurAntwort=!String(frage||'').trim();
+    dlg.offen=true;box.hidden=false;dweiter.hidden=true;zeigeSprecher(nurAntwort?'jan':wer);dwahl.innerHTML='';
+    dtext.classList.toggle('leer',nurAntwort);
+    if(!nurAntwort&&wer!=='jan'){const l=document.createElement('div');l.className='wahlwer';l.textContent=`${WH.NAMEN.jan} antwortet:`;dwahl.appendChild(l);}
     const knoepfe=optionen.map((o,i)=>{const b=document.createElement('button');b.className='wahlknopf';b.textContent=ersetze(o);b.addEventListener('click',ev=>{ev.stopPropagation();dlg.wahl.waehlen(i);});dwahl.appendChild(b);return b;});
     dlg.wahl={i:0,knoepfe,waehlen:i=>{dlg.wahl=null;dlg.offen=false;box.hidden=true;dwahl.innerHTML='';res(i);}};
     const mark=()=>knoepfe.forEach((b,j)=>b.classList.toggle('aktiv',j===dlg.wahl.i));
     dlg.wahl.mark=mark;
-    tippe(ersetze(frage),()=>{});mark();
+    if(nurAntwort){clearInterval(dlg.tip);dtext.textContent='';dlg.tippt=false;}else tippe(ersetze(frage),()=>{});mark();
   });
 }
 function waehle(d){if(!dlg.wahl)return;WH.audio.sfx('wahl');const n=dlg.wahl.knoepfe.length;if(d===1||d===2)dlg.wahl.i=(dlg.wahl.i+n-1)%n;else dlg.wahl.i=(dlg.wahl.i+1)%n;dlg.wahl.mark();}
@@ -221,7 +224,7 @@ function spielerUpdate(dt){
   if(tuer){if(tuer.tuer.ziel)skript(async g=>{await g.reise(tuer.tuer.ziel,tuer.tuer.zx,tuer.tuer.zy,1);});else if(tuer.tuer.aktion)skript(tuer.tuer.aktion);return;}
   const st=figurAuf(nx,ny);
   if(st&&st.typ==='stein'){const r=RT[st.id],bx=nx+DX[d],by=ny+DY[d];
-    if(frei(bx,by,st.id)&&KARTE.boden[by][bx]!=='i'){starteSchritt(st.id,d);P.tx=nx;P.ty=ny;P.moving=true;P.t=0;P.schritt=(P.schritt+1)%2;P.lief=true;}
+    if(frei(bx,by,st.id)&&KARTE.boden[by][bx]!=='i'&&KARTE.boden[by][bx]!=='#'){starteSchritt(st.id,d);P.tx=nx;P.ty=ny;P.moving=true;P.t=0;P.schritt=(P.schritt+1)%2;P.lief=true;}
     else P.lief=false;return;}
   P.lief=starteSchritt('jan',d);
 }

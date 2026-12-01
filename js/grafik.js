@@ -76,6 +76,7 @@ const kachelZeichner={
   "H":(x,r)=>{kachelZeichner["."](x,r);x.fillStyle="#00000025";x.fillRect(1,13,15,3);x.fillStyle="#5e3e2a";x.fillRect(2,1,12,14);x.fillStyle="#7a5236";x.fillRect(3,1,4,14);x.fillStyle="#2a1a14";x.fillRect(6,6,5,6);x.fillRect(7,5,3,1);x.fillStyle="#ffffff";x.fillRect(2,0,12,2);x.fillStyle="#4a3020";x.fillRect(11,2,1,10);},
   "u":(x,r)=>{kachelZeichner["."](x,r);x.fillStyle="#00000025";x.fillRect(2,12,13,3);x.fillStyle="#6b4a32";x.fillRect(3,7,10,7);x.fillStyle="#c9a06a";x.fillRect(3,5,10,3);x.fillStyle="#a8804e";x.fillRect(5,6,6,1);x.fillStyle="#ffffff";x.fillRect(4,4,7,2);},
   "z":(x,r)=>{kachelZeichner["."](x,r);x.fillStyle="#00000025";x.fillRect(1,13,15,3);for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){const a=2+i*4+j*2,b=10-j*4;x.fillStyle="#7a5236";x.fillRect(a,b,4,4);x.fillStyle="#c9a06a";x.fillRect(a+1,b+1,2,2);}x.fillStyle="#ffffff";x.fillRect(6,2,4,1);},
+  "q":(x,r)=>{kachelZeichner[","](x,r);x.fillStyle="#5c6076";x.fillRect(2,3,12,11);x.fillStyle="#8a90a6";x.fillRect(3,3,10,9);x.fillStyle="#a7adc2";x.fillRect(3,3,10,1);x.fillStyle="#ffcf5a";x.fillRect(6,6,4,1);x.fillRect(6,9,4,1);x.fillRect(5,7,1,2);x.fillRect(10,7,1,2);x.fillStyle="#fff3b0";x.fillRect(7,7,2,2);},
   ",":(x,r)=>{kachelZeichner["."](x,r);x.fillStyle="#9aa0b4";for(let i=0;i<4;i++)x.fillRect(r()*14|0,r()*14|0,2,1);x.fillStyle="#7a7f94";x.fillRect(r()*13|0,r()*13|0,2,2);},
   "P":(x,r)=>{kachelZeichner.w(x,r);x.fillStyle=P.holz2;x.fillRect(1,1,14,15);x.fillStyle="#5e3622";x.fillRect(2,2,12,13);x.fillStyle="#c9a66b";x.fillRect(3,3,5,3);x.fillRect(9,4,4,2);x.fillRect(3,8,4,3);x.fillRect(8,8,5,3);x.fillStyle="#9b7a46";x.fillRect(5,3,1,3);x.fillRect(10,8,1,3);x.fillStyle="#ffffff";x.fillRect(3,12,10,2);}
 };
@@ -188,6 +189,12 @@ function schlitten(){const[c,x]=leinwand(20,12);x.fillStyle="#d8434e";x.fillRect
 WH.schlittenBild=schlitten();
 function felsbrocken(){const[c,x]=leinwand(16,16);x.fillStyle="#00000030";x.fillRect(2,13,13,3);x.fillStyle="#7a7f94";x.fillRect(2,4,12,10);x.fillRect(4,2,8,2);x.fillStyle="#9aa0b4";x.fillRect(4,4,6,5);x.fillStyle="#5c6076";x.fillRect(2,12,12,2);x.fillRect(11,5,2,6);x.fillStyle="#ffffff";x.fillRect(4,2,8,2);x.fillRect(3,4,3,1);umriss(c);return c;}
 WH.felsBild=felsbrocken();
+function eistor(){const[c,x]=leinwand(16,16);x.fillStyle="#6c718a";x.fillRect(0,0,2,16);x.fillRect(14,0,2,16);x.fillStyle="#8a90a6";x.fillRect(0,0,16,3);
+  for(let i=3;i<14;i+=3){x.fillStyle="#a6d6ef";x.fillRect(i,3,2,13);x.fillStyle="#e0f3fc";x.fillRect(i,3,1,11);}
+  x.fillStyle="#ffffff";x.fillRect(0,0,16,1);x.fillStyle="#6ff0e4";x.fillRect(7,1,2,1);umriss(c);return c;}
+WH.eistorBild=eistor();
+function hoehlenmund(){const[c,x]=leinwand(16,16);x.fillStyle="#0c0a14";x.fillRect(2,0,12,16);x.fillRect(4,0,8,1);x.fillStyle="#1a1726";x.fillRect(2,0,3,16);x.fillStyle="#2c2a3e";x.fillRect(4,12,8,4);return c;}
+WH.hoehlenmundBild=hoehlenmund();
 
 /* ================= Gegenstände (7×7, für Splitter, Kekse usw.) ================= */
 const DING_PAL={r:"#d8434e",B:"#1b1f3b",w:"#ffffff",y:"#ffcf5a",Y:"#fff3b0",g:"#ffcf5a",o:"#e8eef8",k:"#1b1f3b",t:"#3f8f5f",m:"#7a4a2e",a:"#ff8a3d",q:"#1e1a26",e:"#55555f",b:"#3f6fb0",c:"#d29a52",C:"#a8692e",s:"#b9c2d6"};

@@ -39,6 +39,9 @@ body{background:var(--nacht);background-image:radial-gradient(#ffffff18 1px,tran
 #dtext{grid-column:2;grid-row:2;font-size:16px;line-height:1.35;min-height:2.7em}
 #dtext.erz{font-style:italic;color:#4a3a52}
 #dwahl{grid-column:2;grid-row:3;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#dtext.leer{display:none}
+#dtext.leer~#dwahl{grid-row:2;margin-top:4px}
+.wahlwer{flex-basis:100%;font-size:12px;font-weight:600;color:#3f6fb0;margin-bottom:-2px}
 #dialog.ohneBild #dname,#dialog.ohneBild #dtext,#dialog.ohneBild #dwahl,#dialog.ohneBild #dweiter{grid-column:1/3}
 #dwahl:empty{display:none}
 .wahlknopf{font:inherit;font-weight:600;font-size:15px;min-height:40px;padding:4px 12px;background:#f1e2c4;color:#2a1e2e;border:2px solid #2a1e2e;border-radius:6px;cursor:pointer}

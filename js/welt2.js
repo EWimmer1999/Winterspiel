@@ -10,6 +10,21 @@ Object.assign(WH.NAMEN,{bernd:"Förster Timo",grete:"Chris",fuchs:"Flocke",eule:
    a Bach (fest)  n Brücke  i Eis (rutschig!)  K Felswand  , Geröll  g Höhlenboden  C Kristall
    H hohler Baum  u Baumstumpf  z Holzstapel */
 const halbBrueckeHeil=g=>g.f("bruecke_heil");
+/* Felsenschlucht: drei Ebenen. Felsbrocken auf die Steinplatten schieben, dann öffnet sich das Eistor. */
+const SCHLUCHT=[{"start": [5, 17], "exit": [4, 12], "B": [[4, 15], [3, 15]], "T": [[2, 14], [7, 14]]}, {"start": [4, 12], "exit": [6, 6], "B": [[4, 8], [6, 9]], "T": [[3, 7], [3, 10]]}, {"start": [6, 6], "exit": [10, 0], "B": [[6, 3], [7, 2], [8, 3]], "T": [[10, 5], [8, 4], [9, 5]]}];
+function schluchtOffen(g,i){
+  if(g.f("schlucht"+(i+1)))return true;
+  const RT=WH._debug&&WH._debug.RT;if(!RT)return false;
+  const r=SCHLUCHT[i];
+  const alle=r.T.every(([x,y])=>r.B.some((_,k)=>{const p=RT["st"+(i+1)+"_"+k];return p&&!p.moving&&p.x===x&&p.y===y;}));
+  if(alle){g.setze("schlucht"+(i+1));WH.audio&&WH.audio.sfx("splitter");if(g.aktiv(13))g.ziel(i<2?`Ebene ${i+1} geschafft! Das Eistor ist offen. Weiter zur nächsten Ebene.`:"Alle drei Ebenen geschafft! Oben geht es raus.");}
+  return alle;
+}
+const SCHLUCHT_OBJEKTE=[];
+SCHLUCHT.forEach((r,i)=>{
+  SCHLUCHT_OBJEKTE.push({x:r.exit[0],y:r.exit[1],w:1,h:1,bild:()=>WH.eistorBild,wann:g=>!schluchtOffen(g,i)});
+  r.T.forEach(([x,y])=>SCHLUCHT_OBJEKTE.push({x,y,w:1,h:1,bild:()=>WH.felsBild,wann:g=>g.f("schlucht"+(i+1))}));
+});
 Object.assign(WH.KARTEN,{
   wald:{titel:"Tannenwald",draussen:true,boden:[
     "TTTTTTTTTTTTTT##TTTTTTTTTTTTTT",
@@ -79,9 +94,9 @@ Object.assign(WH.KARTEN,{
     "KKK,,,,K,,,,#,K,T,,,K,,,KK",
     "K,,,,,,,K,,,#,,K,,,,,,,KKK",
     "KKKKKKKKKKKK#KKKKKKKKKKKKK",
-    "KKKKKKKKKK,,,,,KKKKKKKKKKK",
-    "KKKKKKKKKK,,,,,KKKKKKKKKKK",
-    "KKKKKKKKKKK,,,KKKKKKKKKKKK",
+    "KKKKKKKKKKKKKKKKKKKKKKKKKK",
+    "KKKKKKKKKKKKKKKKKKKKKKKKKK",
+    "KKKKKKKKKKKKKKKKKKKKKKKKKK",
     "KKKKKKKKKKKK#KKKKKKKKKKKKK",
     "KKKKKKKK,,,,,,,,,,KKKKKKKK",
     "KKKKKKKK,,,,##,,,,KKKKKKKK",
@@ -96,10 +111,32 @@ Object.assign(WH.KARTEN,{
       {typ:"hoehle",x:3,y:4,w:3,h:2,tuer:{dx:1,ziel:"hoehle",zx:8,zy:14}}
     ],
     objekte:[
-      {x:10,y:12,w:1,h:1,bild:()=>WH.felsBild,wann:g=>g.f("felsen_frei")},
-      {x:14,y:13,w:1,h:1,bild:()=>WH.felsBild,wann:g=>g.f("felsen_frei")}
+      {x:10,y:12,w:1,h:1,bild:()=>WH.felsBild,wann:()=>false}
     ],
-    warps:[{x:12,y:23,ziel:"wald",zx:14,zy:22,dir:0},{x:13,y:23,ziel:"wald",zx:15,zy:22,dir:0}]},
+    warps:[{x:12,y:23,ziel:"wald",zx:14,zy:22,dir:0},{x:13,y:23,ziel:"wald",zx:15,zy:22,dir:0},
+      {x:12,y:15,ziel:"schlucht",zx:5,zy:16,dir:1},{x:12,y:11,ziel:"schlucht",zx:10,zy:1,dir:0}]},
+  schlucht:{titel:"Felsenschlucht",draussen:true,boden:[
+    "KKKKKKKKKK#KK",
+    "KKKKK,,,K,,,K",
+    "KKKKK,,,,,,,K",
+    "KKKKKK,K,,K,K",
+    "KKKKKK,,q,,,K",
+    "KKKKK,,,,qq,K",
+    "KKKKKK#KKKKKK",
+    "K,,qK,,,KKKKK",
+    "K,,,,,,,KKKKK",
+    "K,,K,,,,KKKKK",
+    "K,,qK,,,KKKKK",
+    "K,,,,KK,KKKKK",
+    "KKKK#KKKKKKKK",
+    "KK,,,,,,KKKKK",
+    "KKq,KK,qKKKKK",
+    "KK,,,,,,KKKKK",
+    "KK,,K,,,KKKKK",
+    "KKKKK#KKKKKKK"],
+    objekte:SCHLUCHT_OBJEKTE,
+    warps:[{x:5,y:17,ziel:"berg",zx:12,zy:16,dir:0},
+      {x:10,y:0,aktion:async g=>{const neu=!g.f("felsen_frei");g.setze("felsen_frei");await g.reise("berg",12,10,1);if(neu){await g.sag("","Geschafft! Du hast dich durch alle drei Ebenen der Felsenschlucht geschoben.");if(g.aktiv(13))g.ziel("Oben zwischen den Felsen glitzert etwas.");}}}]},
   hoehle:{titel:"Kristallhöhle",dunkel:true,boden:[
     "KKKKKKKKKKKKKKKKKKKK",
     "KggggKgggggggKggggCK",
@@ -152,7 +189,7 @@ dorf.gebaeude.find(b=>b.typ==="elli").tuer={dx:2,aktion:async g=>{
 }};
 const LATERNEN=[[10,7],[21,7],[10,16],[21,16]];
 LATERNEN.forEach(([x,y],i)=>dorf.objekte.push({x,y,w:1,h:1,bild:()=>WH.girlandeBild,wann:g=>g.f("girlande"+i)}));
-WH.AUSLOESER[0].wann=g=>g.f("weg_frei")&&!g.fertig(6);
+WH.AUSLOESER.find(a=>a.karte==="dorf"&&a.x===15).wann=g=>g.f("weg_frei")&&!g.fertig(6);
 
 /* ------------------------------ Hilfen ------------------------------ */
 const ZYK={};
@@ -178,7 +215,7 @@ async function wunsch(g,wer,text){
 WH.FIGUREN.push(
   /* ===== Schilder ===== */
   {id:"s_wald",karte:"wald",typ:"schild",x:16,y:1,aktion:async g=>{await g.sag("","„Tannenwald. Norden: Lichtenau · Osten: See · Süden: Bergpfad“");}},
-  {id:"s_berg",karte:"berg",typ:"schild",x:14,y:17,aktion:async g=>{await g.sag("","„Bergregel Nr. 1: Wer sich zwischen den Felsen festschiebt, geht kurz zurück in den Wald und versucht es nochmal.“");}},
+  {id:"s_berg",karte:"berg",typ:"schild",x:14,y:17,aktion:async g=>{await g.sag("","„Felsenschlucht. Schieb in jeder Ebene die Felsbrocken auf die Steinplatten, dann öffnet sich das Eistor. Wer feststeckt, geht kurz eine Ebene zurück, dann rollen die Felsen an ihren Platz.“");}},
   {id:"s_see",karte:"see",typ:"schild",x:4,y:7,aktion:async g=>{await g.sag("","„Vorsicht, Glatteis! Wer rutscht, rutscht, bis ihn etwas aufhält.“");}},
   {id:"s_gipfel",karte:"berg",typ:"schild",x:24,y:2,aktion:async g=>{await g.sag("","„Gipfelblick. Von hier sieht man an klaren Abenden bis nach Lichtenau.“");}},
 
@@ -325,12 +362,15 @@ WH.FIGUREN.push(
 
   /* ===== Tag 13: Der Bergpfad ===== */
   E("elli13a","berg",14,21,2,g=>g.aktiv(13)&&!g.f("felsen_frei"),async g=>{
-    await g.sag("elli","Puh, ganz schön steil. Und da oben versperren Felsbrocken den Weg.");
-    await g.sag("elli","Kannst du sie zur Seite schieben? Einfach dagegenlaufen. Aber überleg vorher, wohin.");
-    g.ziel("Schieb die Felsbrocken aus dem Weg.");
+    await g.sag("elli","Puh, ganz schön steil. Und der Weg nach oben führt mitten durch die Felsenschlucht.");
+    await g.sag("elli","Timo hat erzählt, da drin gibt es drei Ebenen mit Eistoren. Die gehen nur auf, wenn die Felsbrocken auf den Steinplatten liegen.");
+    await g.sag("elli","Einfach gegen die Felsen laufen, dann schiebst du sie. Aber überleg vorher gut, wohin. Ziehen kann man sie nicht!");
+    await g.sag("elli","Ich klettere außen herum und warte oben auf dich.");
+    g.ziel("Geh durch die Felsenschlucht: Schieb in jeder Ebene die Felsbrocken auf die Steinplatten.");
   }),
-  {id:"stein1",karte:"berg",typ:"stein",x:12,y:14,wann:g=>!g.f("felsen_frei")},
-  {id:"stein2",karte:"berg",typ:"stein",x:12,y:12,wann:g=>!g.f("felsen_frei")},
+  ...SCHLUCHT.flatMap((r,i)=>r.B.map(([x,y],k)=>({id:"st"+(i+1)+"_"+k,karte:"schlucht",typ:"stein",x,y,wann:g=>!g.f("schlucht"+(i+1))}))),
+  {id:"mund_unten",karte:"berg",typ:"deko",x:12,y:15,bild:()=>WH.hoehlenmundBild},
+  {id:"mund_oben",karte:"berg",typ:"deko",x:12,y:11,bild:()=>WH.hoehlenmundBild},
   ding("splitter13","berg",13,9,"splitter",g=>g.aktiv(13)&&g.f("felsen_frei")&&!g.f("d13_splitter"),async g=>{
     await g.sag("","Zwischen den Felsen klemmt etwas Goldenes.");
     g.setze("d13_splitter");await g.splitter();g.ziel("Elli ist dir nachgeklettert. Sprich mit ihr.");
@@ -556,7 +596,10 @@ async function finale(g){
 
 /* ------------------------------ Auslöser ------------------------------ */
 WH.AUSLOESER.push(
-  {karte:"berg",x:12,y:11,wann:g=>!g.f("felsen_frei"),aktion:async g=>{g.setze("felsen_frei");await g.sag("","Geschafft! Der Weg nach oben ist frei.");}}
+  ...SCHLUCHT.slice(1).map((r,j)=>({karte:"schlucht",x:r.start[0],y:r.start[1],wann:g=>true,aktion:async g=>{
+    const i=j+1,RT=WH._debug.RT;
+    if(!g.f("schlucht"+(i+1))){let bewegt=false;r.B.forEach(([x,y],k)=>{const p=RT["st"+(i+1)+"_"+k];if(p&&(p.x!==x||p.y!==y)){g.position("st"+(i+1)+"_"+k,x,y);bewegt=true;}});if(bewegt)await g.sag("","Rumpel, rumpel… Die Felsbrocken der nächsten Ebene rollen zurück an ihren Platz.");}
+  }}))
 );
 
 /* ------------------------------ Kapitel 7–24 ------------------------------ */
@@ -591,7 +634,7 @@ WH.KAPITEL.push(
 /* ------------------------------ Testmodus: Tag wählen ------------------------------
    WELTFLAGS: was sich nach einem geschafften Tag dauerhaft in der Welt verändert.
    TESTSTART: wo Jan steht, wenn man im Testmodus einen Tag direkt startet. */
-WH.WELTFLAGS={4:["d4_mimi_heim"],6:["weg_frei","schneemann_gebaut"],12:["bruecke_heil"],13:["felsen_frei"],19:["girlande0","girlande1","girlande2","girlande3"]};
+WH.WELTFLAGS={4:["d4_mimi_heim"],6:["weg_frei","schneemann_gebaut"],12:["bruecke_heil"],13:["felsen_frei","schlucht1","schlucht2","schlucht3"],19:["girlande0","girlande1","girlande2","girlande3"]};
 WH.TESTSTART={1:["haus",3,4,0],2:["dorf",6,18,1],3:["dorf",16,16,0],4:["dorf",26,17,0],5:["dorf",26,17,1],6:["dorf",16,14,1],
   7:["dorf",16,20,0],8:["wald",14,10,0],9:["wald",14,8,2],10:["see",2,9,3],11:["wald",22,12,0],12:["wald",14,16,0],
   13:["berg",12,22,1],14:["berg",16,6,1],15:["huette",4,6,1],16:["berg",8,6,2],17:["berg",20,2,3],18:["berg",20,2,0],
