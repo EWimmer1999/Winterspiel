@@ -91,6 +91,12 @@ body{background:var(--nacht);background-image:radial-gradient(#ffffff18 1px,tran
 .lautsprecher i{width:5px;height:30px;border-radius:3px;background:#00000035;transform:rotate(-28deg)}
 .hilfe{max-width:480px;color:#aab1d8;font-size:13px;text-align:center;margin:14px 0 0}
 @media(max-width:380px){#dpad{width:128px;height:128px}#dpad .h{top:43px;height:42px}#dpad .v{left:43px;width:42px}#dpad .pu,#dpad .pd{left:56px}#dpad .pl,#dpad .pr{top:56px}#btnA{width:74px;height:74px}}
+#overlay.brief{position:fixed;inset:0;z-index:20;background:#0c0f22f2;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));place-items:safe center}
+#overlay.brief .karte{max-width:440px;background:#fffaf0;color:#2a1e2e;border-color:var(--gold);padding:22px 22px 16px;text-align:left}
+#overlay.brief .karte p{font-size:18px;line-height:1.5;margin:0 0 12px}
+#overlay.brief .karte h2{text-align:center;color:var(--rot);font-size:26px;margin-bottom:14px}
+#overlay.brief .karte .klein{text-align:center;color:#7a6a80}
+#overlay.brief .karte .zahlgross{justify-content:flex-end;color:var(--rot);font-size:20px;margin-top:6px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#dweiter,#overlay img.gross{animation:none}}
 </style>

@@ -13,9 +13,11 @@ WH.KONFIG={
   testmodus:false,      // true = jeder Tag sofort spielbar. Zum Testen einfach #test an den Link hängen.
   // Der Brief, den Elli an Heiligabend überreicht. Jeder Eintrag ist ein Absatz.
   schlussbrief:[
-    "24 Tage, 24 Splitter, und trotzdem nur ein winziger Teil von allem, was ich an dir mag.",
-    "Danke für jedes Lachen, jede Umarmung und jeden ganz normalen Dienstag mit dir.",
-    "Ich freu mich auf alles, was noch kommt. Mit dir."
+    "Mein liebster {du},",
+    "die Zeit mit dir ist so wunderschön und kostbar. Du machst einfach alles besser, sogar mich.",
+    "Danke, dass du immer zu mir hältst und bei mir bist, egal was ist oder egal wie schlecht gelaunt ich mal wieder bin. Danke für jeden dummen Witz, deine Liebe und jeden normalen Dienstag, den wir gemeinsam verbringen können. Ich hoffe, dass wir das noch viel länger gemeinsam tun werden.",
+    "Ich liebe dich bis zu den Sternen und wieder zurück. Du bist mein größter Schatz.",
+    "Ich freu mich auf alles, was noch kommt."
   ]
 };
 if(location.hash==="#test")WH.KONFIG.testmodus=true;

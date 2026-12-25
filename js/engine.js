@@ -125,9 +125,9 @@ function wahl(wer,frage,optionen){
 function waehle(d){if(!dlg.wahl)return;WH.audio.sfx('wahl');const n=dlg.wahl.knoepfe.length;if(d===1||d===2)dlg.wahl.i=(dlg.wahl.i+n-1)%n;else dlg.wahl.i=(dlg.wahl.i+1)%n;dlg.wahl.mark();}
 
 /* ---------- Overlays ---------- */
-function overlay(html,knoepfe){
+function overlay(html,knoepfe,gross){
   return new Promise(res=>{
-    const o=$('overlay');o.innerHTML=`<div class="karte">${html}<div class="okn"></div></div>`;o.hidden=false;
+    const o=$('overlay');o.classList.toggle('brief',!!gross);o.innerHTML=`<div class="karte">${html}<div class="okn"></div></div>`;o.hidden=false;
     const okn=o.querySelector('.okn');
     knoepfe.forEach(([text,wert,primaer],i)=>{const b=document.createElement('button');b.className='knopf'+(primaer||i===0?' primaer':'');b.textContent=text;b.addEventListener('click',()=>{o.hidden=true;o.innerHTML='';res(wert);});okn.appendChild(b);});
   });
@@ -177,7 +177,7 @@ const g={
   bewege:async(id,pfad)=>{for(const ch of pfad){const d={D:0,U:1,L:2,R:3}[ch];if(d===undefined)continue;let tries=0;while(!starteSchritt(id,d)&&tries++<20)await g.warten(100);await warteStill(id);}},
   position:(id,x,y,d)=>{const r=id==='jan'?P:RT[id];if(!r)return;r.x=r.tx=x;r.y=r.ty=y;r.px=x*T;r.py=y*T;r.moving=false;if(d!==undefined)r.dir=d;},
   reise:async(karte,x,y,d)=>{WH.audio.sfx('tuer');await blende(1);ladeKarte(karte,x,y,d===undefined?P.dir:d);speichern();await blende(0);},
-  zeige:(html,knopf)=>overlay(html,[[knopf||'Weiter',1,true]]),
+  zeige:(html,knopf,gross)=>overlay(html,[[knopf||'Weiter',1,true]],gross),
   titelkarte:async(n)=>{const k=WH.KAPITEL[n-1];await overlay(`<p class="klein">${n}. Dezember</p><h2>Tag ${n}</h2><p class="untertitel">${k.titel}</p>`,[["Los geht's",1,true]]);},
   speichern
 };

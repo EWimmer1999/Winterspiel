@@ -590,7 +590,7 @@ async function finale(g){
   await g.wahl("elli","",["Frohe Weihnachten, {ich}."]);
   await g.sag("elli","Ich hab noch was für dich.");
   const brief=(WH.KONFIG.schlussbrief||[]).map(t=>`<p>${t.replaceAll("{du}",WH.KONFIG.du).replaceAll("{ich}",WH.KONFIG.ich)}</p>`).join("");
-  await g.zeige(`<p class="klein">Für ${WH.KONFIG.du}</p><h2>Ein Brief von ${WH.KONFIG.ich}</h2>${brief}<p class="zahlgross">Für immer, ${WH.KONFIG.ich}</p>`,"♥");
+  await g.zeige(`<p class="klein">Für ${WH.KONFIG.du}</p><h2>Ein Brief von ${WH.KONFIG.ich}</h2>${brief}<p class="zahlgross">In Liebe, deine ${WH.KONFIG.ich}</p>`,"♥",true);
   await g.kapitelEnde();
 }
 
